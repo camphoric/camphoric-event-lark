@@ -1,5 +1,26 @@
 # Changelog
 
+## [4.0.0](https://github.com/camphoric/camphoric-event-lark/compare/v3.1.0...v4.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **admin-attributes:** precamp_meals_comp is a string, not a boolean. Events imported before this hold true/false, which no longer validate.
+* **admin-attributes:** registration_volunteer is gone. Events imported before this keep their Yes/No answers, which the templates no longer read.
+
+### Features
+
+* **admin-attributes:** add an Early Meal Form Completed field ([928a7fb](https://github.com/camphoric/camphoric-event-lark/commit/928a7fb61e859f6294bc2cc8fd1da104c9aa2e71)), closes [#48](https://github.com/camphoric/camphoric-event-lark/issues/48)
+* **admin-attributes:** make Comped pre-camp meals a choice of All meals, Dinner only or None ([71905af](https://github.com/camphoric/camphoric-event-lark/commit/71905af34958a2a0ba8a3daec05dd42030a2fee1)), closes [#50](https://github.com/camphoric/camphoric-event-lark/issues/50)
+* **admin-attributes:** turn Registration volunteer into an Early Arrival Duties text box ([540d39f](https://github.com/camphoric/camphoric-event-lark/commit/540d39f95bdf5ede1fe1dc42ab234bae809693a5)), closes [#47](https://github.com/camphoric/camphoric-event-lark/issues/47)
+* **pricing:** raise the e-payment handling to 3% ([7b72f01](https://github.com/camphoric/camphoric-event-lark/commit/7b72f019f187f90be1c111fa1fff9bb7ff39a75e))
+* **registration-types:** add a Manager Guest registration type ([88876cf](https://github.com/camphoric/camphoric-event-lark/commit/88876cf687e3d29408d23e3c46915847a779c466)), closes [#46](https://github.com/camphoric/camphoric-event-lark/issues/46)
+
+
+### Bug Fixes
+
+* **validation:** show Camphoric's phone messages and test a number cut short ([876762e](https://github.com/camphoric/camphoric-event-lark/commit/876762e4786ecac474c5efc57e61bea1e26fa20b)), closes [#18](https://github.com/camphoric/camphoric-event-lark/issues/18) [#38](https://github.com/camphoric/camphoric-event-lark/issues/38)
+
 ## [3.1.0](https://github.com/camphoric/camphoric-event-lark/compare/v3.0.0...v3.1.0) (2026-11-18)
 
 
