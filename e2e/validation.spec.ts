@@ -183,8 +183,30 @@ test('pronouns of 16 characters are rejected with a plain message', async ({ pag
   await expectNoRawMessages(page);
 });
 
-// H4 has no e2e test: the phone widget only produces "+" and digits, so the
-// pattern's message can't be reached from the form.
+// H4: a phone number cut short. Since Camphoric v0.20.0 the form checks the
+// number is a whole one for its country, with its own message (#18, #38).
+const PHONE_CUT_SHORT = 'Please enter the whole phone number';
+
+test('a phone number cut short is rejected with a plain message', async ({ page, registration }) => {
+  await fillRequired(registration);
+  await registration.fill('Phone Number', '707');
+  await expectRejected(page, registration);
+  await expect(registration.message(PHONE_CUT_SHORT).first()).toBeVisible();
+  await expectNoRawMessages(page);
+
+  await registration.fill('Phone Number', '707 397 5275');
+  await registration.submit();
+  await registration.expectPaymentStep();
+});
+
+// The camper's own phone (optional) is checked the same way
+test('a camper phone cut short is rejected with a plain message', async ({ page, registration }) => {
+  const camper = await fillRequired(registration);
+  await camper.fill('Camper phone', '707');
+  await expectRejected(page, registration);
+  await expect(camper.message(PHONE_CUT_SHORT).first()).toBeVisible();
+  await expectNoRawMessages(page);
+});
 
 // H5: an email address the browser takes but the schema doesn't
 test('a malformed registrant email is rejected with a plain message', async ({ page, registration }) => {
