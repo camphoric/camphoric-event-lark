@@ -9,6 +9,7 @@ const pricing = {
 
   partial_pay_discount: -0.4,
   talent_guest_discount: -0.4,
+  manager_guest_discount: -0.4,
 
   camper_parking_pass: 90,
   crew_parking_pass: 35,

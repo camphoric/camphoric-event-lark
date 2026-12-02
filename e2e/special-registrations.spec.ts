@@ -99,23 +99,31 @@ test('full-trade kitchen crew pay only the enrollment fee', async ({ page, admin
 
 // E7: sheet row "payment" (Mahati), "Not able to progress to payment page in
 // the GoT scenario". Guest of Talent Staff, an adult, full camp, All Meals:
-// tuition less pricing.talent_guest_discount (40%)
-const guestTuition = pricing.full_adult * (1 + pricing.talent_guest_discount);
+// tuition less pricing.talent_guest_discount (40%). A Manager Guest (#46) is
+// priced the same way, with pricing.manager_guest_discount.
+const guests = [
+  { type: 'talent-guest', who: 'a guest of talent', discount: pricing.talent_guest_discount },
+  { type: 'manager-guest', who: 'a manager\'s guest', discount: pricing.manager_guest_discount },
+];
 
-test('a guest of talent reaches the payment step, discounted', async ({ page, admin, registration }) => {
-  const camper = await fillInvited(page, admin, registration, 'talent-guest');
-  await chooseMeals(camper, mealsLookup.F);
-  await submitExpectingDue(registration, guestTuition + pricing.meals_adult_full);
-});
+for (const { type, who, discount } of guests) {
+  const guestTuition = pricing.full_adult * (1 + discount);
 
-// E8: sheet row "Guests allowed": a guest of talent may bring campers, each
-// discounted; a one-camper type (crew, talent, management) can't add one
-test('a guest of talent can add campers, each discounted', async ({ page, admin, registration }) => {
-  await fillInvited(page, admin, registration, 'talent-guest');
-  const second = await registration.addCamper();
-  await second.select('When will you attend?', 'Full camp');
-  await registration.expectTotal(2 * guestTuition);
-});
+  test(`${who} reaches the payment step, discounted`, async ({ page, admin, registration }) => {
+    const camper = await fillInvited(page, admin, registration, type);
+    await chooseMeals(camper, mealsLookup.F);
+    await submitExpectingDue(registration, guestTuition + pricing.meals_adult_full);
+  });
+
+  // E8: sheet row "Guests allowed": a guest of talent may bring campers, each
+  // discounted; a one-camper type (crew, talent, management) can't add one
+  test(`${who} can add campers, each discounted`, async ({ page, admin, registration }) => {
+    await fillInvited(page, admin, registration, type);
+    const second = await registration.addCamper();
+    await second.select('When will you attend?', 'Full camp');
+    await registration.expectTotal(2 * guestTuition);
+  });
+}
 
 for (const type of ['office-camp-2', 'talent']) {
   test(`${type} can't add a camper`, async ({ page, admin, registration }) => {

@@ -106,6 +106,37 @@ const regTypeIn = (types: string[], price: unknown) => {
   });
 });
 
+// A type's discount off each camper's standard tuition: the standard price
+// times `discount` (a negative fraction, e.g. -0.4), added to the standard one
+const typeDiscount = (type: string, discount: string) => {
+  if (!regTypeNames.includes(type)) {
+    throw new Error(`typeDiscount: reg type ${type} does not exist`);
+  }
+
+  return {
+    'if': [
+      ...regularTuitionPriceMatrix.reduce<unknown[]>((acc, [ age, full, half ]) => {
+        return [
+          ...acc,
+          {
+            'and': [
+              { '===': [ageLookup[age], camperAge] },
+              { '===': [type, regType] },
+            ],
+          },
+          {
+            'if': [
+              {'===': ['Full camp', {var: 'camper.session'}]},
+              { '*': [ {var: full}, {var: discount} ] },
+              { '*': [ {var: half}, {var: discount} ] },
+            ]
+          }
+        ];
+      }, []).concat([0]),
+    ],
+  };
+};
+
 const regularPrice = {
   enrollment_fee: {
     'if': [
@@ -134,51 +165,12 @@ const regularPrice = {
         }, []).concat([9999]),
         // END Standard pricing
       ],
-    },{
-      // apply talent guest discount
-      'if': [
-        ...regularTuitionPriceMatrix.reduce<unknown[]>((acc, [ age, full, half ]) => {
-          return [
-            ...acc,
-            {
-              'and': [
-                { '===': [ageLookup[age], camperAge] },
-                { '===': ['talent-guest', regType] },
-              ],
-            },
-            {
-              'if': [
-                {'===': ['Full camp', {var: 'camper.session'}]},
-                { '*': [ {var: full}, {var: 'pricing.talent_guest_discount'} ] },
-                { '*': [ {var: half}, {var: 'pricing.talent_guest_discount'} ] },
-              ]
-            }
-          ];
-        }, []).concat([0]),
-      ],
-    },{
-      // apply partial pay discount
-      'if': [
-        ...regularTuitionPriceMatrix.reduce<unknown[]>((acc, [ age, full, half ]) => {
-          return [
-            ...acc,
-            {
-              'and': [
-                { '===': [ageLookup[age], camperAge] },
-                { '===': ['kitchen-partial', regType] },
-              ],
-            },
-            {
-              'if': [
-                {'===': ['Full camp', {var: 'camper.session'}]},
-                { '*': [ {var: full}, {var: 'pricing.partial_pay_discount'} ] },
-                { '*': [ {var: half}, {var: 'pricing.partial_pay_discount'} ] },
-              ]
-            }
-          ];
-        }, []).concat([0]),
-      ],
-    }]
+    },
+    // discounts off the standard price
+    typeDiscount('talent-guest', 'pricing.talent_guest_discount'),
+    typeDiscount('manager-guest', 'pricing.manager_guest_discount'),
+    typeDiscount('kitchen-partial', 'pricing.partial_pay_discount'),
+    ]
   }, // END regularPrice tuition
 
   meals: {
