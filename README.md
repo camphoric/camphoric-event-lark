@@ -158,8 +158,8 @@ sign in with a password v0.18.0 refuses):
 
 ```bash
 gh workflow run e2e.yml -f image_tag=v0.21.0
-gh workflow run e2e.yml -f spec_version=1.4.0 -f tools_version=3.0.0
-gh workflow run ci.yml -f spec_version=1.4.0 -f tools_version=3.0.0
+gh workflow run e2e.yml -f spec_version=1.3.0 -f tools_version=3.0.0
+gh workflow run ci.yml -f spec_version=1.3.0 -f tools_version=3.0.0
 ```
 
 A version outside this event's range works too, such as a new major or a pre-release
@@ -170,7 +170,7 @@ installs the packed package with the `spec_version` given (`tools_version` doesn
 the package doesn't depend on the tools). To do the same locally:
 
 ```bash
-SPEC_VERSION=1.4.0 scripts/smoke-test-package.sh
+SPEC_VERSION=1.3.0 scripts/smoke-test-package.sh
 ```
 
 GitHub disables scheduled workflows in a public repository after 60 days without activity; if
