@@ -1,4 +1,4 @@
-full_name,first_name,id,email,guardian_forms_required,guardian_forms_received,registration_volunteer,arrives,meal_plan,session,crew,camp,lodging_fullpath,meal_assignment_breakfast,meal_assignment_dinner,parking,total_balance
+full_name,first_name,id,email,guardian_forms_required,guardian_forms_received,early_arrival_duties,arrives,meal_plan,session,crew,camp,lodging_fullpath,meal_assignment_breakfast,meal_assignment_dinner,parking,total_balance
 {% for camper in campers | sort(attribute='attributes.last_name') -%}
   {%- set registration_type = camper.registration.registration_type -%}
   {%- set crew = registration_type.label if registration_type -%}
@@ -17,7 +17,7 @@ full_name,first_name,id,email,guardian_forms_required,guardian_forms_received,re
   {{- camper.attributes.email or camper.registration.registrant_email or '-'}},
   {{- "" if not camper.admin_attributes.guardian_forms_required else "Yes" }},
 	{{- "" if not camper.admin_attributes.guardian_forms_received else "Yes" }},
-  {{- "" if not camper.admin_attributes.registration_volunteer else "Yes" }},
+  {{- (camper.admin_attributes.early_arrival_duties or '') | trim | csv }},
   {{- camper.stay[0] }},
   {{- camper.attributes.meals.meal_plan }},
   {{- camper.attributes.session }},

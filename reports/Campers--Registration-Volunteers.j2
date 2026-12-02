@@ -9,8 +9,8 @@
   "Camp 3": "C3",
   "Park Anywhere": "PA",
 } -%}
-first, last, crew, arrives, lodging, park, pre-meals?, email
-{% for camper in campers | sort(attribute="attributes.last_name") if camper.admin_attributes.registration_volunteer -%}
+first, last, crew, arrives, lodging, park, pre-meals?, email, duties
+{% for camper in campers | sort(attribute="attributes.last_name") if (camper.admin_attributes.early_arrival_duties or '') | trim -%}
     {%- set registration_type = camper.registration.registration_type -%}
     {%- set crew = registration_type.name if registration_type else '' -%}
     {%- set full_lodging_path = camper.lodging.full_name if camper.lodging else '' -%}
@@ -41,5 +41,5 @@ first, last, crew, arrives, lodging, park, pre-meals?, email
         {%- if crew == 'kitchen-partial' -%}{%- set comp_reason = 'kitchen' -%}{%- endif -%}
         {%- if camper.admin_attributes.food_trade_only -%}{%- set comp_reason = 'trade' -%}{%- endif -%}
     {%- endif -%}
-    {{ camper.attributes.first_name | csv }},{{ camper.attributes.last_name | csv }},{{ crew or 'camper' }},{{ camper.stay[0] }},{{lodging_short}},{{parking_short[parking] or '-'}},{{ comp_reason or 'NO COMP' }},{{ camper.registration.registrant_email }}
+    {{ camper.attributes.first_name | csv }},{{ camper.attributes.last_name | csv }},{{ crew or 'camper' }},{{ camper.stay[0] }},{{lodging_short}},{{parking_short[parking] or '-'}},{{ comp_reason or 'NO COMP' }},{{ camper.registration.registrant_email }},{{ camper.admin_attributes.early_arrival_duties | trim | csv }}
 {% endfor -%}

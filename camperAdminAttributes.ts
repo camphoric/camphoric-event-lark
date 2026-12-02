@@ -149,17 +149,14 @@ export default {
       "description": "If camper is not eating meals in the camp where they're staying"
     }
   },
-  "registration_volunteer": {
+  "early_arrival_duties": {
     "ui": {
-      "ui:enumNames": {
-        "false": "No",
-        "true": "Yes"
-      }
+      "ui:widget": "textarea"
     },
     "data": {
-      "type": "boolean",
-      "title": "Registration volunteer",
-      "default": false
+      "type": "string",
+      "title": "Early Arrival Duties",
+      "description": "What this camper will do on arriving early, e.g. registration desk or setup. Leave blank if none."
     }
   },
   "guardian_forms_received": {
