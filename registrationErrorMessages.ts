@@ -27,8 +27,9 @@ export default {
   // what's wrong with the number (cut short, not a number of its country,
   // too long), where one message here would cover them all (#38). Their
   // pattern can't fail for a number typed in, since the widget only gives "+"
-  // and digits (#18); for a saved number that isn't, Camphoric asks for it
-  // again.
+  // and digits (#18). A saved number that isn't in that form (an imported
+  // "(707) 397-5275") gets Camphoric's "Please enter this phone number again"
+  // and its general "Please check the format of this answer".
   // (Camphoric checks the registrant's email with a pattern, too)
   'registrant_email': {
     format: 'Please enter a valid email address.',
