@@ -8,7 +8,7 @@ import { signIn } from './admin.ts';
 // imported: each is there, renders for every camper it reaches without an
 // error or warning, and the Good Samaritan email reaches only volunteers. The
 // sample registrations have no admin answers (guardian forms, early arrival
-// volunteers, meal assignments), so the branches for those aren't reached
+// duties, meal assignments), so the branches for those aren't reached
 // here, and what each email says isn't checked.
 
 // Only the server is checked, so one device is enough

@@ -92,7 +92,7 @@ No parking pass
 {% endfor %}
 **Day of Arrival:** {{ (arrives | date('%A, %B %-d, %Y')) if arrives else 'See your registration' }}
 
-{% if admin.registration_volunteer -%}
+{% if (admin.early_arrival_duties or '') | trim -%}
 We appreciate your willingness to come early and help! On Thursday evening and Friday before dinner the kitchen is preparing meals ONLY for those who sign up for pre-camp meals in advance. If you are on a meal plan, you are NOT automatically signed up for pre-camp meals.
 
 {% if admin.early_meal_form_completed %}You've signed up for pre-camp meals: thank you!{% else %}[Please plan on bringing your own food, or signing up for pre-camp meals here]({{ vars.precamp_meals_url }}){% endif %}
