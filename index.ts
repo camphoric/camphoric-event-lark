@@ -68,8 +68,9 @@ const data: EventImport = {
       '+': [150, { if: [{ var: 'first_cancellation' }, { var: 'paypal_fees' }, 0] }],
     },
     // What else a registrar can record a payment as, beside the built-in Check,
-    // PayPal, Card and Voucher (#24). Neither is online, so the confirmation
-    // page and email treat them as offline, like a check.
+    // Cash, PayPal and Card (#24). Neither is online, so the confirmation page
+    // and email treat them as offline, like a check. Voucher, no longer built
+    // in since Camphoric v0.21.0, isn't declared: this event doesn't use it.
     payment_types: [
       { value: 'Zelle', label: 'Zelle' },
       { value: 'FCP Credit', label: 'FCP Credit' },
