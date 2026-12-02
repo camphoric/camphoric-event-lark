@@ -180,6 +180,7 @@ export const regTypes = [
   { name: 'kitchen-partial', label: 'Kitchen crew - partial pay', registration_schema_overrides: override_only_one_camper },
   { name: 'late-registrant', label: 'Late Registrant' },
   { name: 'management', label: 'Management', registration_schema_overrides: override_only_one_camper },
+  { name: 'manager-guest', label: 'Manager Guest' },
   { name: 'misc-staff', label: 'Miscellaneous Staff', registration_schema_overrides: override_only_one_camper },
   { name: 'office-camp-1', label: 'Camp 1 office crew', registration_schema_overrides: override_only_one_camper },
   { name: 'office-camp-2', label: 'Camp 2 office crew', registration_schema_overrides: override_only_one_camper },
