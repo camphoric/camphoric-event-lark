@@ -122,6 +122,20 @@ export default {
       "default": false
     }
   },
+  "early_meal_form_completed": {
+    "ui": {
+      "ui:enumNames": {
+        "false": "No",
+        "true": "Yes"
+      }
+    },
+    "data": {
+      "type": "boolean",
+      "title": "Early Meal Form Completed",
+      "description": "The camper has filled in the pre-camp meals sign-up form",
+      "default": false
+    }
+  },
   "instructor_meal_rate": {
     "ui": {
       "ui:enumNames": {
