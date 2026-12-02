@@ -64,7 +64,8 @@ playwright show-report`, gives the HTML report (with traces) that CI uploads.
   `CAMPHORIC_E2E_IMAGE` names a locally built image instead. The harness (import-tools 3) imports
   with a personal access token it mints in the server (Camphoric v0.18.0 or later), and
   `e2e/cancellation.spec.ts` checks the event's cancellation fee (v0.19.0 or later),
-  `e2e/validation.spec.ts` expects the browser to refuse an empty phone number (v0.20.0 or later),
+  `e2e/validation.spec.ts` expects the browser to refuse an empty phone number, and the form a
+  number cut short with "Please enter the whole phone number" (v0.20.0 or later),
   and `e2e/payment.spec.ts` expects going Back from the payment step to keep the last change
   (v0.20.1 or later), so the image must be Camphoric v0.20.1 or later.
 - The tests need that throwaway server: its fake PayPal is what lets them pay online, so
