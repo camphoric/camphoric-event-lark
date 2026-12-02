@@ -13,11 +13,13 @@ describe('the payment types', () => {
   });
 
   // Camphoric v0.21.0 (spec 1.4.0) built in Cash in place of Voucher, which
-  // an event must now declare to keep. This one doesn't use it.
-  it('rely on the built-in Cash, and declare no Voucher', () => {
-    expect(BUILT_IN_PAYMENT_TYPES).toContain('Cash');
-    expect(BUILT_IN_PAYMENT_TYPES).not.toContain('Voucher');
-    expect(types.map(t => t.value.toLowerCase())).not.toContain('voucher');
+  // an event must now declare to keep. This one uses neither of its own: Cash
+  // is built in from v0.21.0, and Voucher is no longer used. (What the spec
+  // builds in isn't checked here, since the peer range still allows 1.3.)
+  it('declare neither Cash nor Voucher', () => {
+    const values = types.map(t => t.value.toLowerCase());
+    expect(values).not.toContain('cash');
+    expect(values).not.toContain('voucher');
   });
 
   // Camphoric refuses a value a built-in type has, or one two types share,
