@@ -22,7 +22,7 @@ scripts/smoke-test-package.sh   # pack it, install it, and load it from its buil
 ```
 
 The event's source is TypeScript; the published package is its build (`dist/`), its report
-templates (`reports/`) and its group emails' bodies (`emails/`, listed in `emails.ts`). The spec is a **peer dependency** (`^1.3.0`, the first with an event's cancellation fee), so Camphoric's importer loads
+templates (`reports/`) and its group emails' bodies (`emails/`, listed in `emails.ts`). The spec is a **peer dependency** (`^1.3.0`, the first with an event's cancellation fee; it imports into Camphoric v0.21.0, whose spec 1.4.0 builds in Cash in place of Voucher, unchanged), so Camphoric's importer loads
 one copy of it for every event; a spec major this event doesn't follow fails to install rather than
 nesting a second copy. Camphoric's `RELEASE.md` ("What a spec version means") describes how a new
 spec major is rolled out.
@@ -67,7 +67,8 @@ playwright show-report`, gives the HTML report (with traces) that CI uploads.
   `e2e/validation.spec.ts` expects the browser to refuse an empty phone number, and the form a
   number cut short with "Please enter the whole phone number" (v0.20.0 or later),
   and `e2e/payment.spec.ts` expects going Back from the payment step to keep the last change
-  (v0.20.1 or later), so the image must be Camphoric v0.20.1 or later.
+  (v0.20.1 or later), and `e2e/paymentTypes.spec.ts` expects Cash built in and Voucher not
+  (v0.21.0 or later), so the image must be Camphoric v0.21.0 or later.
 - The tests need that throwaway server: its fake PayPal is what lets them pay online, so
   `CAMPHORIC_E2E_SERVER_URL` (importing into a running server) can't be used for them.
 - Every test, on desktop and mobile Chrome, shares the one imported event, so a registration one
@@ -86,7 +87,8 @@ playwright show-report`, gives the HTML report (with traces) that CI uploads.
   registration has PayPal fees). `__tests__/cancellationFee.test.ts` checks the PayPal fees and
   later cancellations.
 - `e2e/paymentTypes.spec.ts` signs in the same way and checks that the server offers the event's
-  own payment types (Zelle and FCP Credit), as offline types, when a payment is recorded.
+  own payment types (Zelle and FCP Credit), as offline types, when a payment is recorded, beside
+  the built-in Cash, and no Voucher.
 - `e2e/groupEmails.spec.ts` signs in the same way and checks that the group emails are imported,
   that each renders for every camper it reaches without an error or warning (the server's template
   check), and that the Good Samaritan email reaches only volunteers.
@@ -150,14 +152,14 @@ gh workflow run upstream.yml -f force=true
 ```
 
 To run CI or E2E by hand against a given image tag (a pre-release, say) or exact package
-versions (an image of v0.20.1 or later, for the cancellation fee, phone number and going-back
-tests, and import-tools 3.x: the harness mints an API token in the server, and earlier versions
+versions (an image of v0.21.0 or later, for the cancellation fee, phone number, going-back and
+payment type tests, and import-tools 3.x: the harness mints an API token in the server, and earlier versions
 sign in with a password v0.18.0 refuses):
 
 ```bash
-gh workflow run e2e.yml -f image_tag=v0.20.0-rc.1
-gh workflow run e2e.yml -f spec_version=1.3.0 -f tools_version=3.0.0
-gh workflow run ci.yml -f spec_version=1.3.0 -f tools_version=3.0.0
+gh workflow run e2e.yml -f image_tag=v0.21.0
+gh workflow run e2e.yml -f spec_version=1.4.0 -f tools_version=3.0.0
+gh workflow run ci.yml -f spec_version=1.4.0 -f tools_version=3.0.0
 ```
 
 A version outside this event's range works too, such as a new major or a pre-release
@@ -168,7 +170,7 @@ installs the packed package with the `spec_version` given (`tools_version` doesn
 the package doesn't depend on the tools). To do the same locally:
 
 ```bash
-SPEC_VERSION=1.3.0 scripts/smoke-test-package.sh
+SPEC_VERSION=1.4.0 scripts/smoke-test-package.sh
 ```
 
 GitHub disables scheduled workflows in a public repository after 60 days without activity; if
