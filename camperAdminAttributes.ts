@@ -110,16 +110,16 @@ export default {
     }
   },
   "precamp_meals_comp": {
-    "ui": {
-      "ui:enumNames": {
-        "false": "No",
-        "true": "Yes"
-      }
-    },
+    "ui": {},
     "data": {
-      "type": "boolean",
+      "type": "string",
       "title": "Comped pre-camp meals",
-      "default": false
+      "enum": [
+        "All meals",
+        "Dinner only",
+        "None"
+      ],
+      "default": "None"
     }
   },
   "early_meal_form_completed": {

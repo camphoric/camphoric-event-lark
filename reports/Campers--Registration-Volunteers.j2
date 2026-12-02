@@ -36,7 +36,11 @@ first, last, crew, arrives, lodging, park, pre-meals?, email, duties
     {%- endif -%}
     {%- set comp_reason = none -%}
     {%- if camper.stay[0] == event.start -%}
-        {%- if camper.admin_attributes.precamp_meals_comp -%}{%- set comp_reason = 'lark' -%}{%- endif -%}
+        {#- Which pre-camp meals are comped ("None" is no comp; an event from before #50 holds true for all) -#}
+        {%- set comp = camper.admin_attributes.precamp_meals_comp -%}
+        {%- set comp = 'All meals' if comp is sameas true else comp -%}
+        {%- set comp = comp if comp in ['All meals', 'Dinner only'] else '' -%}
+        {%- if comp -%}{%- set comp_reason = 'lark' if comp == 'All meals' else 'lark (dinner only)' -%}{%- endif -%}
         {%- if crew == 'kitchen-full' -%}{%- set comp_reason = 'kitchen' -%}{%- endif -%}
         {%- if crew == 'kitchen-partial' -%}{%- set comp_reason = 'kitchen' -%}{%- endif -%}
         {%- if camper.admin_attributes.food_trade_only -%}{%- set comp_reason = 'trade' -%}{%- endif -%}
