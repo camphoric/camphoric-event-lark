@@ -23,9 +23,12 @@ export default {
     required: 'Please check at least one skill.',
     minItems: 'Please check at least one skill.',
   },
-  'payment.payer_number': {
-    pattern: 'Enter your phone number with country code, digits only, e.g. +17075551234.',
-  },
+  // The phone fields have no message of their own: Camphoric's (v0.20.0) say
+  // what's wrong with the number (cut short, not a number of its country,
+  // too long), where one message here would cover them all (#38). Their
+  // pattern can't fail for a number typed in, since the widget only gives "+"
+  // and digits (#18); for a saved number that isn't, Camphoric asks for it
+  // again.
   // (Camphoric checks the registrant's email with a pattern, too)
   'registrant_email': {
     format: 'Please enter a valid email address.',
