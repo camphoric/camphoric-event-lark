@@ -12,7 +12,7 @@
 } -%}
 {#- The legacy report added ')' after the passes unless the camper was the last in `campers`. -#}
 {%- set last_camper = campers | last -%}
-first, last, crew, lodging, park, email
+first, last, crew, lodging, park, email, early_meal_form
 {% for camper in campers | sort(attribute="attributes.last_name") if camper.stay and camper.stay[0] == early_date -%}
     {%- set crew = camper.registration.registration_type.name if camper.registration.registration_type -%}
     {%- set full_path = camper.lodging.full_name if camper.lodging else '' -%}
@@ -37,5 +37,5 @@ first, last, crew, lodging, park, email
       {%- endfor -%}
       {%- set parking.text = parking.text ~ ')' if camper.id != last_camper.id else parking.text -%}
     {%- endif -%}
-    {{ camper.attributes.first_name | csv }},{{ camper.attributes.last_name | csv }},{{ crew or 'camper' }},{{lodging_short}},"{{parking.text}}",{{ camper.registration.registrant_email }}
+    {{ camper.attributes.first_name | csv }},{{ camper.attributes.last_name | csv }},{{ crew or 'camper' }},{{lodging_short}},"{{parking.text}}",{{ camper.registration.registrant_email }},{{ 'Yes' if camper.admin_attributes.early_meal_form_completed else 'No' }}
 {% endfor -%}
