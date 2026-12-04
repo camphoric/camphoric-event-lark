@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/camphoric/camphoric-event-lark/compare/v4.0.0...v4.1.0) (2026-12-04)
+
+
+### Features
+
+* **payments:** support Camphoric v0.21.0's built-in Cash in place of Voucher ([fa1f175](https://github.com/camphoric/camphoric-event-lark/commit/fa1f175649e993c1ffed4d17080f5626990b6d87))
+
 ## [4.0.0](https://github.com/camphoric/camphoric-event-lark/compare/v3.1.0...v4.0.0) (2026-12-02)
 
 
