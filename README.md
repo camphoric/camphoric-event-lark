@@ -22,7 +22,7 @@ scripts/smoke-test-package.sh   # pack it, install it, and load it from its buil
 ```
 
 The event's source is TypeScript; the published package is its build (`dist/`), its report
-templates (`reports/`) and its group emails' bodies (`emails/`, listed in `emails.ts`). The spec is a **peer dependency** (`^1.3.0`, the first with an event's cancellation fee; it imports into Camphoric v0.21.0, whose spec 1.4.0 builds in Cash in place of Voucher, unchanged), so Camphoric's importer loads
+templates (`reports/`) and its group emails' bodies (`emails/`, listed in `emails.ts`). The spec is a **peer dependency** (`^1.3.0 || ^2.0.0`: 1.3.0 is the first with an event's cancellation fee; it imports into Camphoric v0.21.0, whose spec 1.4.0 builds in Cash in place of Voucher, unchanged; spec 2.0.0 holds custom charge type names to the rule Camphoric v0.22.0 enforces, lower-case letters, digits, hyphens and underscores, which this event's already meet), so Camphoric's importer loads
 one copy of it for every event; a spec major this event doesn't follow fails to install rather than
 nesting a second copy. Camphoric's `RELEASE.md` ("What a spec version means") describes how a new
 spec major is rolled out.
