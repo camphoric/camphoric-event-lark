@@ -13,6 +13,7 @@ export const crewCamp = [
   'cleanup-camp-3',
   'kitchen-full',
   'misc-staff',
+  'misc-staff-with-meals',
   'office-camp-1',
   'office-camp-2',
   'office-camp-3',
@@ -25,6 +26,7 @@ export const freeMeals = [
   'kitchen-full',
   'kitchen-partial',
   'management',
+  'misc-staff-with-meals',
   'community-care',
   'talent',
 ];
@@ -60,5 +62,6 @@ export const crewParking = [
   'cleanup-camp-3',
   'setup-teardown',
   'misc-staff',
+  'misc-staff-with-meals',
 ];
 

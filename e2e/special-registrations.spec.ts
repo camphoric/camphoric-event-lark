@@ -97,6 +97,15 @@ test('full-trade kitchen crew pay only the enrollment fee', async ({ page, admin
   await registration.expectTotal(pricing.crew_enrollment);
 });
 
+// #60: Miscellaneous Staff with Meals pay what Miscellaneous Staff pay (the
+// enrollment fee, the crew parking price), but nothing for meals
+test('miscellaneous staff with meals pay the fee and crew parking, not meals', async ({ page, admin, registration }) => {
+  const camper = await fillInvited(page, admin, registration, 'misc-staff-with-meals');
+  await chooseMeals(camper, mealsLookup.F);
+  await parkingPasses(camper).add();
+  await registration.expectTotal(pricing.crew_enrollment + pricing.crew_parking_pass);
+});
+
 // E7: sheet row "payment" (Mahati), "Not able to progress to payment page in
 // the GoT scenario". Guest of Talent Staff, an adult, full camp, All Meals:
 // tuition less pricing.talent_guest_discount (40%). A Manager Guest (#46) is
