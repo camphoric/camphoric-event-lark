@@ -154,9 +154,15 @@ https://www.larkcamp.org
 https://www.larktraditionalarts.org`,
 };
 
+// The import schema caps a subject at 50 characters, which some labels overrun
+const invitationSubjectOverrides: Record<string, string> = {
+  'misc-staff-with-meals': 'Register for Lark Camp Misc. Staff with Meals',
+};
+
 const specialType = (regType: RegTypeBase): RegistrationType => ({
   ...regType,
-  invitation_email_subject: `Register for Lark Camp ${regType.label}`,
+  invitation_email_subject:
+    invitationSubjectOverrides[regType.name] ?? `Register for Lark Camp ${regType.label}`,
   invitation_email_template:
     crewEmailTemplateOverrides[regType.name]
       ? crewEmailTemplateOverrides[regType.name](regType)
@@ -182,6 +188,7 @@ export const regTypes = [
   { name: 'management', label: 'Management', registration_schema_overrides: override_only_one_camper },
   { name: 'manager-guest', label: 'Manager Guest' },
   { name: 'misc-staff', label: 'Miscellaneous Staff', registration_schema_overrides: override_only_one_camper },
+  { name: 'misc-staff-with-meals', label: 'Miscellaneous Staff with Meals', registration_schema_overrides: override_only_one_camper },
   { name: 'office-camp-1', label: 'Camp 1 office crew', registration_schema_overrides: override_only_one_camper },
   { name: 'office-camp-2', label: 'Camp 2 office crew', registration_schema_overrides: override_only_one_camper },
   { name: 'office-camp-3', label: 'Camp 3 office crew', registration_schema_overrides: override_only_one_camper },
