@@ -2,16 +2,15 @@ import { expect, test } from '@camphoric/camphoric-event-import-tools/e2e';
 
 import { ageLookup, mealsLookup } from '../pricing/camperPricingLogic.ts';
 import pricing from '../pricing/pricing.ts';
-import messages from '../registrationErrorMessages.ts';
 import registrationTypes, { FREE_BADGE_TITLE } from '../registrationTypes.ts';
 import {
   AGE,
   BADGE,
   buyBadge,
   chooseMeals,
-  expectNoRawMessages,
   expectRejected,
   fillInvited,
+  fillRequired,
   nameFreeBadge,
   finishWithNothingDue,
   parkingPasses,
@@ -76,16 +75,31 @@ test('a bus driver\'s parking, badge and meals are free', async ({ page, admin, 
   await registration.expectTotal(0);
 });
 
-// A type with a free badge must take it: the form says it's free, starts with
-// it chosen, and turns away No
-test('a free badge is chosen, and can\'t be turned down', async ({ page, admin, registration }) => {
+// A regular registration needn't buy a name badge: it's asked at its price,
+// and No is fine
+test('a regular registration doesn\'t require a name badge', async ({ page, registration }) => {
+  const camper = await fillRequired(registration);
+  await expect(camper.field(FREE_BADGE_TITLE)).toHaveCount(0);
+  await camper.select(BADGE, 'No');
+  await expect(page.getByLabel(/^Name for name badge/)).toHaveCount(0);
+  await registration.submit();
+  await registration.expectPaymentStep();
+});
+
+// A type with a free badge (here talent staff, the instructors) must take it:
+// the form says it's free, starts with it chosen, and needs the badge's name.
+// (Its answer is const true, so the form won't keep a No: that the schema
+// refuses one is checked in __tests__/freeBadge.test.ts)
+test('an instructor invitation requires a name badge', async ({ page, admin, registration }) => {
   const camper = await fillInvited(page, admin, registration, 'talent');
   await expect(camper.field(BADGE)).toHaveCount(0);
   await expect(camper.field(FREE_BADGE_TITLE)).toHaveValue('Yes');
-  await camper.select(FREE_BADGE_TITLE, 'No');
   await expectRejected(page, registration);
-  await expect(camper.message(messages['campers.*.name_badge.purchase'].const).first()).toBeVisible();
-  await expectNoRawMessages(page);
+  await expect(camper.field('Name for name badge')).toHaveJSProperty('validity.valid', false);
+  await nameFreeBadge(camper);
+  await registration.expectTotal(0);
+  await registration.submit();
+  await registration.expectPaymentStep();
 });
 
 test('office crew park at the crew price', async ({ page, admin, registration }) => {
