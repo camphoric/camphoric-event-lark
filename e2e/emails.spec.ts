@@ -4,6 +4,7 @@ import { mealsLookup } from '../pricing/camperPricingLogic.ts';
 import pricing from '../pricing/pricing.ts';
 import {
   buyBadge,
+  nameFreeBadge,
   chooseMeals,
   DONATION,
   fillInvited,
@@ -86,6 +87,8 @@ test('a free parking pass isn\'t reported as not purchased', async ({ page, admi
   const camper = await fillInvited(page, admin, registration, 'bus-driver');
   await registration.fill('Registrant email', to);
   await parkingPasses(camper).add();
+  // (A bus driver's badge is free, and must be taken)
+  await nameFreeBadge(camper);
   await registration.expectTotal(0);
   await registration.submit();
   await registration.expectPaymentStep();
