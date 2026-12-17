@@ -96,6 +96,15 @@ export default {
       "description": "Enter 'Guest' if not actually on crew, and 'Manager of <Crewname>' if manager of a crew"
     }
   },
+  "position": {
+    "ui": {
+      "ui:help": "Set by the Lark Camp admin tool; changes here are overwritten."
+    },
+    "data": {
+      "type": "string",
+      "title": "Position"
+    }
+  },
   "food_trade_only": {
     "ui": {
       "ui:enumNames": {
