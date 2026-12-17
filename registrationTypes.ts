@@ -172,6 +172,24 @@ const specialType = (regType: RegTypeBase): RegistrationType => ({
       : createCrewEmailTemplate(regType),
 });
 
+// Registration types that register one camper only
+export const onlyOneCamper = [
+  'cleanup-camp-1',
+  'cleanup-camp-2',
+  'cleanup-camp-3',
+  'kitchen-full',
+  'kitchen-partial',
+  'management',
+  'misc-staff',
+  'misc-staff-with-meals',
+  'office-camp-1',
+  'office-camp-2',
+  'office-camp-3',
+  'community-care',
+  'setup-teardown',
+  'talent',
+];
+
 export const override_only_one_camper = {
   properties: {
     campers: {
@@ -210,38 +228,44 @@ export const override_requires_badge = {
   },
 };
 
-// The registration types' own overrides, and the badge override for each type
-// that gets a free badge (pricing/pricingLists.ts), merged
+// Each registration schema override, and the registration types it applies
+// to. A type gets every override whose list names it, merged. To give types
+// another override, add it here with its list, rather than setting
+// registration_schema_overrides in regTypes below.
+export const overridesByList: [string[], object][] = [
+  [onlyOneCamper, override_only_one_camper],
+  [priceLists.freeBadge, override_requires_badge],
+];
+
 const withOverrides = (regType: RegTypeBase): RegTypeBase => {
-  if (!priceLists.freeBadge.includes(regType.name)) return regType;
+  const overrides = overridesByList
+    .filter(([types]) => types.includes(regType.name))
+    .map(([, override]) => override);
+  if (!overrides.length) return regType;
   return {
     ...regType,
-    registration_schema_overrides: merge(
-      {},
-      regType.registration_schema_overrides ?? {},
-      override_requires_badge,
-    ),
+    registration_schema_overrides: merge({}, ...overrides),
   };
 };
 
 export const regTypes: RegTypeBase[] = [
   { name: 'bus-driver', label: 'Bus Driver' },
-  { name: 'cleanup-camp-1', label: 'Camp 1 cleanup crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'cleanup-camp-2', label: 'Camp 2 cleanup crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'cleanup-camp-3', label: 'Camp 3 cleanup crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'kitchen-full', label: 'Kitchen crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'kitchen-partial', label: 'Kitchen crew - partial pay', registration_schema_overrides: override_only_one_camper },
+  { name: 'cleanup-camp-1', label: 'Camp 1 cleanup crew' },
+  { name: 'cleanup-camp-2', label: 'Camp 2 cleanup crew' },
+  { name: 'cleanup-camp-3', label: 'Camp 3 cleanup crew' },
+  { name: 'kitchen-full', label: 'Kitchen crew' },
+  { name: 'kitchen-partial', label: 'Kitchen crew - partial pay' },
   { name: 'late-registrant', label: 'Late Registrant' },
-  { name: 'management', label: 'Management', registration_schema_overrides: override_only_one_camper },
+  { name: 'management', label: 'Management' },
   { name: 'manager-guest', label: 'Manager Guest' },
-  { name: 'misc-staff', label: 'Miscellaneous Staff', registration_schema_overrides: override_only_one_camper },
-  { name: 'misc-staff-with-meals', label: 'Miscellaneous Staff with Meals', registration_schema_overrides: override_only_one_camper },
-  { name: 'office-camp-1', label: 'Camp 1 office crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'office-camp-2', label: 'Camp 2 office crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'office-camp-3', label: 'Camp 3 office crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'community-care', label: 'Community Care', registration_schema_overrides: override_only_one_camper },
-  { name: 'setup-teardown', label: 'Setup/teardown crew', registration_schema_overrides: override_only_one_camper },
-  { name: 'talent', label: 'Talent Staff', registration_schema_overrides: override_only_one_camper },
+  { name: 'misc-staff', label: 'Miscellaneous Staff' },
+  { name: 'misc-staff-with-meals', label: 'Miscellaneous Staff with Meals' },
+  { name: 'office-camp-1', label: 'Camp 1 office crew' },
+  { name: 'office-camp-2', label: 'Camp 2 office crew' },
+  { name: 'office-camp-3', label: 'Camp 3 office crew' },
+  { name: 'community-care', label: 'Community Care' },
+  { name: 'setup-teardown', label: 'Setup/teardown crew' },
+  { name: 'talent', label: 'Talent Staff' },
   { name: 'talent-guest', label: 'Guest of Talent Staff' },
 ].map(withOverrides);
 
