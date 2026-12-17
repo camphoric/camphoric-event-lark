@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { Ajv2019 } from 'ajv/dist/2019.js';
 import jsonLogic from 'json-logic-js';
+import _ from 'lodash';
 
 import camperAdminAttributes from '../camperAdminAttributes.ts';
 import camperSchema from '../camperSchema.ts';
@@ -10,7 +11,9 @@ import { freeBadge } from '../pricing/pricingLists.ts';
 import registrationSchema from '../registrationSchema.ts';
 import registrationTypes, {
   FREE_BADGE_TITLE,
+  onlyOneCamper,
   override_only_one_camper,
+  overridesByList,
   override_requires_badge,
 } from '../registrationTypes.ts';
 import makeRegistrations from '../testRegistrations.ts';
@@ -66,11 +69,34 @@ const NO_BADGE = { purchase: false };
 const overridesOf = (name: string) => registrationTypes.find(t => t.name === name)!.registration_schema_overrides;
 const others = registrationTypes.map(t => t.name).filter(name => !freeBadge.includes(name));
 
-describe('a registration type with a free badge', () => {
-  it('is one of the event\'s registration types', () => {
-    const names = registrationTypes.map(t => t.name);
-    expect(freeBadge.filter(name => !names.includes(name))).toEqual([]);
+// Each override goes to the registration types its list names (overridesByList)
+describe.each(overridesByList.map(([types, override]) => [JSON.stringify(override), types, override] as const))(
+  'the override %s',
+  (_label, types, override) => {
+    it('is listed for the event\'s own registration types only', () => {
+      const names = registrationTypes.map(t => t.name);
+      expect(types.filter(name => !names.includes(name))).toEqual([]);
+    });
+
+    // (isMatch: does the type's merged overrides hold all of this one)
+    it.each(registrationTypes.map(t => t.name))('%s has it only if listed', (name) => {
+      expect(_.isMatch(overridesOf(name) ?? {}, override)).toBe(types.includes(name));
+    });
+  },
+);
+
+describe.each(registrationTypes.map(t => t.name))('%s', (name) => {
+  const validate = validatorFor(overridesOf(name));
+
+  it(`${onlyOneCamper.includes(name) ? 'is limited to one camper' : 'may register more than one camper'}`, () => {
+    const twoCampers = withBadge(BADGE);
+    twoCampers.campers.push(twoCampers.campers[0]);
+    validate(twoCampers);
+    expect((validate.errors ?? []).filter(e => e.keyword === 'maxItems')).toHaveLength(onlyOneCamper.includes(name) ? 1 : 0);
   });
+});
+
+describe('a registration type with a free badge', () => {
 
   describe.each(freeBadge)('%s', (name) => {
     const validate = validatorFor(overridesOf(name));
@@ -85,8 +111,7 @@ describe('a registration type with a free badge', () => {
       expect(served.definitions.camper.properties.name_badge.properties.purchase.title).toBe(FREE_BADGE_TITLE);
     });
 
-    // Every type with a free badge but the bus driver's is one camper only
-    const oneCamper = name !== 'bus-driver';
+    const oneCamper = onlyOneCamper.includes(name);
 
     it(`keeps ${oneCamper ? 'its one-camper limit' : 'no camper limit'} beside it`, () => {
       expect(overridesOf(name)).toEqual(
