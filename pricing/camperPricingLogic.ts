@@ -205,11 +205,13 @@ const regularPrice = {
   name_badge: {
     'if': [
       ...regTypeIn(freeBadge, 0),
+      // a registrar can give any camper a free badge
+      {var: ['camper.admin_attributes.free_badge']}, 0,
       {var: ['camper.name_badge.purchase']},
       {var: ['pricing.name_badge']},
       0,
     ],
-  }, // END regularPrice parking
+  }, // END regularPrice name_badge
 
   parking: {
     '*': [

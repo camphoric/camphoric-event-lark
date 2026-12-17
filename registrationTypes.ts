@@ -6,6 +6,9 @@ type RegTypeBase = Omit<RegistrationType, 'invitation_email_subject' | 'invitati
 import * as priceLists from './pricing/pricingLists.ts';
 import pricing from './pricing/pricing.ts';
 import { year } from './dates.ts';
+import _ from 'lodash';
+
+const { merge } = _;
 // Invitation emails are Jinja (SPEC §8.4): `invitation` (recipient_name,
 // recipient_email, code, register_url), `registration_type` and `event`.
 
@@ -169,7 +172,7 @@ const specialType = (regType: RegTypeBase): RegistrationType => ({
       : createCrewEmailTemplate(regType),
 });
 
-const override_only_one_camper = {
+export const override_only_one_camper = {
   properties: {
     campers: {
       maxItems: 1,
@@ -177,7 +180,51 @@ const override_only_one_camper = {
   },
 };
 
-export const regTypes = [
+// The name badge question's title for a type whose badge is free, in place of
+// the camper schema's "I would like to purchase a name badge for $…"
+export const FREE_BADGE_TITLE = 'I require a name badge (free)';
+
+// Each camper must take a name badge, its "purchase" answered Yes (and so
+// named, by the badge's own dependencies in camperSchema.ts), under a title
+// that says it's free. Camphoric serves
+// the camper schema as the registration schema's definitions.camper and deep
+// merges this override into the registration schema (lists appended), so
+// "name_badge" joins the camper's required fields.
+export const override_requires_badge = {
+  definitions: {
+    camper: {
+      required: ['name_badge'],
+      properties: {
+        name_badge: {
+          required: ['purchase'],
+          properties: {
+            purchase: {
+              title: FREE_BADGE_TITLE,
+              const: true,
+              default: true,
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+// The registration types' own overrides, and the badge override for each type
+// that gets a free badge (pricing/pricingLists.ts), merged
+const withOverrides = (regType: RegTypeBase): RegTypeBase => {
+  if (!priceLists.freeBadge.includes(regType.name)) return regType;
+  return {
+    ...regType,
+    registration_schema_overrides: merge(
+      {},
+      regType.registration_schema_overrides ?? {},
+      override_requires_badge,
+    ),
+  };
+};
+
+export const regTypes: RegTypeBase[] = [
   { name: 'bus-driver', label: 'Bus Driver' },
   { name: 'cleanup-camp-1', label: 'Camp 1 cleanup crew', registration_schema_overrides: override_only_one_camper },
   { name: 'cleanup-camp-2', label: 'Camp 2 cleanup crew', registration_schema_overrides: override_only_one_camper },
@@ -196,6 +243,6 @@ export const regTypes = [
   { name: 'setup-teardown', label: 'Setup/teardown crew', registration_schema_overrides: override_only_one_camper },
   { name: 'talent', label: 'Talent Staff', registration_schema_overrides: override_only_one_camper },
   { name: 'talent-guest', label: 'Guest of Talent Staff' },
-];
+].map(withOverrides);
 
 export default regTypes.map(specialType);

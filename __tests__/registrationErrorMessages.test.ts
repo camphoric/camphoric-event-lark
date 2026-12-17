@@ -1,9 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
+import _ from 'lodash';
 
 import camperSchema from '../camperSchema.ts';
 import event from '../index.ts';
 import registrationErrorMessages from '../registrationErrorMessages.ts';
 import registrationSchema from '../registrationSchema.ts';
+import registrationTypes from '../registrationTypes.ts';
 
 type Schema = Record<string, unknown>;
 
@@ -27,9 +29,19 @@ const form: Schema = {
   },
 };
 
-// The schema at a message's path ("campers.*.name_badge.pronouns"), if any
-function at(path: string): Schema | undefined {
-  let schema: Schema | undefined = form;
+// The form as a registration type's invitation serves it, with the type's
+// overrides merged in (the camper's at definitions.camper), lists appended as
+// the server's merge does
+const appendLists = (a: unknown, b: unknown) => (Array.isArray(a) && Array.isArray(b) ? [...a, ...b] : undefined);
+const forms: Schema[] = [form, ...registrationTypes.map(({ registration_schema_overrides: overrides = {} }) => {
+  const { definitions, ...rest } = overrides as { definitions?: { camper?: Schema } };
+  return _.mergeWith({}, form, rest, { properties: { campers: { items: definitions?.camper ?? {} } } }, appendLists);
+})];
+
+// The schema at a message's path ("campers.*.name_badge.pronouns") in a form,
+// if any
+function at(path: string, served: Schema = form): Schema | undefined {
+  let schema: Schema | undefined = served;
   for (const segment of path.split('.')) {
     if (!schema) return undefined;
     schema = segment === '*' ? schema.items as Schema | undefined : fields(schema)[segment];
@@ -48,9 +60,11 @@ describe('the registration error messages', () => {
   it.each(fieldRules)('are for a field the form has: %s', (path, rules) => {
     const schema = at(path);
     expect(schema).toBeDefined();
-    // Each keyword, other than required, is one the field's schema checks
+    // Each keyword, other than required, is one the field's schema checks, on
+    // the form or as a registration type's invitation serves it
     for (const keyword of Object.keys(rules).filter(k => k !== 'required')) {
-      expect(schema).toHaveProperty(keyword);
+      expect({ keyword, checked: forms.some(served => at(path, served)?.[keyword] !== undefined) })
+        .toEqual({ keyword, checked: true });
     }
   });
 });

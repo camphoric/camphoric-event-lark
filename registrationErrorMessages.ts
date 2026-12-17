@@ -15,6 +15,11 @@ export default {
   'campers.*.name_badge.pronouns': {
     maxLength: 'Pronouns can be at most 15 characters.',
   },
+  // A type with a free badge must take it (registrationTypes.ts), and gets this
+  // for answering No
+  'campers.*.name_badge.purchase': {
+    const: 'Your name badge is free: please choose Yes.',
+  },
   // Madelyn: volunteering without credentials gave a page of errors
   'campers.*.good_samaritan.credentials': {
     required: 'Please list your credentials.',

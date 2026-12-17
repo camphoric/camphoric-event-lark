@@ -105,6 +105,20 @@ export default {
       "title": "Position"
     }
   },
+  "free_badge": {
+    "ui": {
+      "ui:enumNames": {
+        "false": "No",
+        "true": "Yes"
+      }
+    },
+    "data": {
+      "type": "boolean",
+      "title": "Free Badge",
+      "description": "If checked, will not charge this camper for a badge",
+      "default": false
+    }
+  },
   "food_trade_only": {
     "ui": {
       "ui:enumNames": {

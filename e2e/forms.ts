@@ -2,6 +2,7 @@ import { expect, type CamperSection, type CamphoricAdmin, type ListQuestion, typ
 import type { Page } from '@playwright/test';
 
 import { epaymentHandling } from '../index.ts';
+import { FREE_BADGE_TITLE } from '../registrationTypes.ts';
 
 // Helpers the specs share. Ones that know the client's markup belong in
 // @camphoric/camphoric-event-import-tools/e2e; these find things by role and
@@ -113,6 +114,15 @@ export async function buyBadge(camper: CamperSection, pronouns?: string): Promis
   await camper.select(BADGE, 'Yes');
   await camper.fill('Name for name badge', 'Pat');
   if (pronouns !== undefined) await camper.fill('Pronouns for name badge', pronouns);
+}
+
+/**
+ * Names the free name badge of a camper whose registration type gets one: its
+ * question, under its own title, is already answered Yes.
+ */
+export async function nameFreeBadge(camper: CamperSection): Promise<void> {
+  await expect(camper.field(FREE_BADGE_TITLE)).toHaveValue('Yes');
+  await camper.fill('Name for name badge', 'Pat');
 }
 
 /** The camper's parking passes. */

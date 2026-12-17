@@ -2,12 +2,17 @@ import { expect, test } from '@camphoric/camphoric-event-import-tools/e2e';
 
 import { ageLookup, mealsLookup } from '../pricing/camperPricingLogic.ts';
 import pricing from '../pricing/pricing.ts';
-import registrationTypes from '../registrationTypes.ts';
+import messages from '../registrationErrorMessages.ts';
+import registrationTypes, { FREE_BADGE_TITLE } from '../registrationTypes.ts';
 import {
   AGE,
+  BADGE,
   buyBadge,
   chooseMeals,
+  expectNoRawMessages,
+  expectRejected,
   fillInvited,
+  nameFreeBadge,
   finishWithNothingDue,
   parkingPasses,
   submitExpectingDue,
@@ -32,7 +37,7 @@ for (const type of registrationTypes) {
 // parking pass, a badge: the fee only, and as an enrollment fee
 test('crew pay the enrollment fee, on its own line, not as tuition', async ({ page, admin, registration }) => {
   const camper = await fillInvited(page, admin, registration, 'office-camp-2');
-  await buyBadge(camper);
+  await nameFreeBadge(camper);
   await registration.expectTotal(pricing.crew_enrollment);
   await submitExpectingDue(registration, pricing.crew_enrollment);
   await expect(page.getByText('Crew Enrollment Fee', { exact: true })).toBeVisible();
@@ -66,9 +71,21 @@ test('a minor on setup crew pays for meals, a badge and the fee', async ({ page,
 test('a bus driver\'s parking, badge and meals are free', async ({ page, admin, registration }) => {
   const camper = await fillInvited(page, admin, registration, 'bus-driver');
   await chooseMeals(camper, mealsLookup.F);
-  await buyBadge(camper);
+  await nameFreeBadge(camper);
   await parkingPasses(camper).add();
   await registration.expectTotal(0);
+});
+
+// A type with a free badge must take it: the form says it's free, starts with
+// it chosen, and turns away No
+test('a free badge is chosen, and can\'t be turned down', async ({ page, admin, registration }) => {
+  const camper = await fillInvited(page, admin, registration, 'talent');
+  await expect(camper.field(BADGE)).toHaveCount(0);
+  await expect(camper.field(FREE_BADGE_TITLE)).toHaveValue('Yes');
+  await camper.select(FREE_BADGE_TITLE, 'No');
+  await expectRejected(page, registration);
+  await expect(camper.message(messages['campers.*.name_badge.purchase'].const).first()).toBeVisible();
+  await expectNoRawMessages(page);
 });
 
 test('office crew park at the crew price', async ({ page, admin, registration }) => {
@@ -83,6 +100,7 @@ test('office crew park at the crew price', async ({ page, admin, registration })
 test('a registration with nothing to pay can be finished', async ({ page, admin, registration }) => {
   const camper = await fillInvited(page, admin, registration, 'bus-driver');
   await chooseMeals(camper, mealsLookup.F);
+  await nameFreeBadge(camper);
   await registration.expectTotal(0);
   await registration.submit();
   await registration.expectPaymentStep();
