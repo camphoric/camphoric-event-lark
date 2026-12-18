@@ -1,5 +1,33 @@
 # Changelog
 
+## [5.0.0](https://github.com/camphoric/camphoric-event-lark/compare/v4.0.0...v5.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **registration-form:** the form needs Camphoric v0.23.0 or later, for its ShortAddress field. camper_address is required and payer_billing_address is gone: importing into an event that already has registrations leaves campers without a camper address that admins can't save until one is added, and the carpool report's CSV columns changed.
+
+### Features
+
+* **admin-attributes:** add a Free Badge admin attribute, "If checked, will not charge this camper for a badge" ([fef1ed2](https://github.com/camphoric/camphoric-event-lark/commit/fef1ed22d081be158aee68295ca798fdab7e08f8))
+* **admin-attributes:** add a Position text field, set from the Lark Camp admin tool ([63adcc0](https://github.com/camphoric/camphoric-event-lark/commit/63adcc01ab0296035455f2ffe1f448ba8e061d5b)), refs [#61](https://github.com/camphoric/camphoric-event-lark/issues/61)
+* **carpool:** ask a driver how many people they can take, and let carpoolers add notes ([e53b4a8](https://github.com/camphoric/camphoric-event-lark/commit/e53b4a8690d9a53b0720ea4409bd9b1f5d36591e))
+* **payments:** support Camphoric v0.21.0's built-in Cash in place of Voucher ([fa1f175](https://github.com/camphoric/camphoric-event-lark/commit/fa1f175649e993c1ffed4d17080f5626990b6d87))
+* **pricing:** charge nothing for a name badge when Free Badge is checked ([fef1ed2](https://github.com/camphoric/camphoric-event-lark/commit/fef1ed22d081be158aee68295ca798fdab7e08f8))
+* **registration-form:** ask each camper for a ZIP code and city, drop the billing address, add a carpool choice ([16583e0](https://github.com/camphoric/camphoric-event-lark/commit/16583e02f4227404377c2c8cf4cb98eaefc27929))
+* **registration-types:** add a Miscellaneous Staff with Meals registration type ([30461fd](https://github.com/camphoric/camphoric-event-lark/commit/30461fd7202a3a5de7de159c9937182a56e8e9ec)), refs [#60](https://github.com/camphoric/camphoric-event-lark/issues/60)
+* **registration-types:** every registration type on the free badge list must take a name badge, asked as "I require a name badge (free)" (merged with its own overrides, such as the one-camper limit) ([fef1ed2](https://github.com/camphoric/camphoric-event-lark/commit/fef1ed22d081be158aee68295ca798fdab7e08f8))
+* **registration-types:** require a free name badge, and let registrars comp one ([fef1ed2](https://github.com/camphoric/camphoric-event-lark/commit/fef1ed22d081be158aee68295ca798fdab7e08f8))
+
+
+### Bug Fixes
+
+* **carpool:** require the carpool answer, so it can't be cleared ([e53b4a8](https://github.com/camphoric/camphoric-event-lark/commit/e53b4a8690d9a53b0720ea4409bd9b1f5d36591e))
+* **deps:** take Camphoric event import spec 2.x and import-tools 3.0.1 ([cbddb63](https://github.com/camphoric/camphoric-event-lark/commit/cbddb63261e418ab8561d80395374c269244fa45))
+* **reports:** count an old "not different" address answer of '' as not different ([efc0243](https://github.com/camphoric/camphoric-event-lark/commit/efc02432676b750f265311510700979b3d024de2))
+* **reports:** show carpool seats and notes only for the answer that asks for them ([efc0243](https://github.com/camphoric/camphoric-event-lark/commit/efc02432676b750f265311510700979b3d024de2))
+* **reports:** use an older camper's own address only when they said it was different ([e53b4a8](https://github.com/camphoric/camphoric-event-lark/commit/e53b4a8690d9a53b0720ea4409bd9b1f5d36591e))
+
 ## [4.0.0](https://github.com/camphoric/camphoric-event-lark/compare/v3.1.0...v4.0.0) (2026-12-02)
 
 
