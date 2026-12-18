@@ -1,6 +1,8 @@
 {#- Each carpool answer (carpoolOptions in camperSchema.ts), shortened #}
 {%- set carpool = {'offer': 'Can offer a ride', 'need': 'Needs a ride', 'either': 'Either', 'none': 'No'} -%}
 {%- set old_different_question = 'address_different_than_payer' -%}
+{#- The billing details an older registration gave, no longer asked -#}
+{%- set old_payment_question = 'payment' -%}
 {%- set rows = [] -%}
 {%- for camper in campers -%}
     {%- set full_path = camper.lodging.full_name if camper.lodging else '' -%}
@@ -11,12 +13,13 @@
     {#- A camper registered before the form asked every camper has the payer's
         billing address, unless they said theirs was different: an address
         typed and then unchecked stayed in the data. (Read with get(), and the
-        old question's name a variable, as neither is on the form now.) #}
+        old questions' names variables, as none is on the form now.) #}
     {%- set different = camper.attributes.get(old_different_question) -%}
-    {%- set billing = (camper.registration.attributes.payment or {}).get('payer_billing_address') -%}
+    {%- set old_payment = camper.registration.attributes.get(old_payment_question) or {} -%}
+    {%- set billing = old_payment.get('payer_billing_address') -%}
     {%- set address = billing if (billing and different is not none and different in [false, '']) else camper.attributes.camper_address -%}
     {%- set address = address or billing or {} -%}
-    {%- do rows.append({'camper': camper, 'camp': camp, 'address': address, 'zip_code': address.zip_code or ''}) -%}
+    {%- do rows.append({'camper': camper, 'camp': camp, 'address': address, 'zip_code': address.zip_code or '', 'old_phone': old_payment.get('payer_number')}) -%}
 {%- endfor -%}
 first, last, crew, zip, city, carpool, seats, carpool notes, camp, session, arrival, email, phone
 {% for row in rows | sort(attribute="zip_code") -%}
@@ -36,6 +39,6 @@ first, last, crew, zip, city, carpool, seats, carpool notes, camp, session, arri
   {{- (camper.attributes.session or '') | csv }},
 	{{- ( camper.stay[0] if camper.stay else '??' ) | csv }},
   {{- (camper.attributes.email or camper.registration.registrant_email or '-') | csv }},
-  {#- The camper's own phone, or else the payer's #}
-  {{- (camper.attributes.phone or (camper.registration.attributes.payment or {}).payer_number or '-') | csv }}
+  {#- The camper's own phone, or else an older registration's billing phone #}
+  {{- (camper.attributes.phone or row.old_phone or '-') | csv }}
 {% endfor -%}

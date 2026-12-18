@@ -4,6 +4,7 @@ import pricing from '../pricing/pricing.ts';
 import messages from '../registrationErrorMessages.ts';
 import {
   buyBadge,
+  CAMPER_PHONE,
   DONATION,
   expectNoRawMessages,
   expectRejected,
@@ -38,13 +39,13 @@ for (const field of requiredFields) {
   });
 }
 
-// D1, the phone: a dial code alone isn't a number. The browser takes "+1", so
-// the form must count it as empty (found by D1; Camphoric #986) and mark the
-// field invalid itself.
-test('a registration with only a dial code for "Phone Number" isn\'t submitted', async ({ page, registration }) => {
-  await fillRequired(registration, ['Phone Number']);
-  await registration.fill('Phone Number', '+1');
-  const control = registration.field('Phone Number').first();
+// D1, the camper's phone: a dial code alone isn't a number. The browser takes
+// "+1", so the form must count it as empty (found by D1; Camphoric #986) and
+// mark the field invalid itself.
+test(`a registration with only a dial code for "${CAMPER_PHONE}" isn't submitted`, async ({ page, registration }) => {
+  const camper = await fillRequired(registration, [CAMPER_PHONE]);
+  await camper.fill(CAMPER_PHONE, '+1');
+  const control = camper.field(CAMPER_PHONE).first();
   await expect(control).toHaveJSProperty('validity.valid', true);
   await expectRejected(page, registration);
   await expect(control).toHaveAttribute('aria-invalid', 'true');
@@ -117,6 +118,7 @@ test('a registration needs a camper', async ({ page, registration }) => {
   const camper = registration.camper(1);
   await camper.fill('First name', 'Pat');
   await camper.fill('Last name', 'Example');
+  await camper.fill(CAMPER_PHONE, '+1 555 123 5678');
   await camper.fill('ZIP code or Postal Code', '94000');
   await camper.fill('City', 'Exampleton');
   await camper.select('Gender', 'Nonbinary/other');
@@ -189,25 +191,16 @@ test('pronouns of 16 characters are rejected with a plain message', async ({ pag
 // number is a whole one for its country, with its own message (#18, #38).
 const PHONE_CUT_SHORT = 'Please enter the whole phone number';
 
-test('a phone number cut short is rejected with a plain message', async ({ page, registration }) => {
-  await fillRequired(registration);
-  await registration.fill('Phone Number', '707');
-  await expectRejected(page, registration);
-  await expect(registration.message(PHONE_CUT_SHORT).first()).toBeVisible();
-  await expectNoRawMessages(page);
-
-  await registration.fill('Phone Number', '707 397 5275');
-  await registration.submit();
-  await registration.expectPaymentStep();
-});
-
-// The camper's own phone (optional) is checked the same way
 test('a camper phone cut short is rejected with a plain message', async ({ page, registration }) => {
   const camper = await fillRequired(registration);
-  await camper.fill('Camper phone', '707');
+  await camper.fill(CAMPER_PHONE, '707');
   await expectRejected(page, registration);
   await expect(camper.message(PHONE_CUT_SHORT).first()).toBeVisible();
   await expectNoRawMessages(page);
+
+  await camper.fill(CAMPER_PHONE, '707 397 5275');
+  await registration.submit();
+  await registration.expectPaymentStep();
 });
 
 // H5: an email address the browser takes but the schema doesn't

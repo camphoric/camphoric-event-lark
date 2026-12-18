@@ -24,12 +24,17 @@
     {%- endif -%}
     "
 {%- endmacro -%}
+{#- The billing details an older registration gave, no longer asked (read
+    with get(), the question's name a variable, as it isn't on the form now) -#}
+{%- set old_payment_question = 'payment' -%}
 {%- set rows = [] -%}
 {%- for reg in registrations -%}
-    {%- do rows.append({'reg': reg, 'payer_last_name': (reg.attributes.payment or {}).payer_last_name or ''}) -%}
+    {#- By the billing last name an older registration gave, or else its first camper's -#}
+    {%- set billing_last = (reg.attributes.get(old_payment_question) or {}).get('payer_last_name') -%}
+    {%- do rows.append({'reg': reg, 'last_name': billing_last or ((reg.campers | first).attributes.last_name if reg.campers else '') or ''}) -%}
 {%- endfor -%}
 Recipient Email,Recipient First Name,Recipient Last Name,Invoice Number,Due Date,Reference,Item Name,Description,Item Amount,Shipping Amount,Discount Amount,Currency Code,Note to Customer,Terms and Conditions,Memo to Self
-{% for row in rows | sort(attribute="payer_last_name") -%}
+{% for row in rows | sort(attribute="last_name") -%}
 {%- set reg = row.reg -%}
 {%- if reg.balance <= 0 -%} {%- continue -%} {%- endif -%}
 {{- paypal_or(reg, 'email_address', 'email') -}},

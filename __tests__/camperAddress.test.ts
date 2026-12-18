@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import camperSchema, { carpoolOptions } from '../camperSchema.ts';
+import camperSchema, { carpoolDescription, carpoolOptions } from '../camperSchema.ts';
 import registrationSchema from '../registrationSchema.ts';
 import registrationUISchema from '../registrationUISchema.ts';
 
@@ -61,7 +61,6 @@ describe('a camper\'s address', () => {
 
 describe('no other address', () => {
   it('is on the form: no billing address, and no full address definition', () => {
-    expect(registrationSchema.properties.payment.properties).not.toHaveProperty('payer_billing_address');
     expect(Object.keys(definitions)).not.toContain('address');
     const everyKey = new Set([...keysOf(registrationSchema), ...keysOf(camperSchema)]);
     for (const field of ['street_address', 'state_or_province', 'country', 'payer_billing_address']) {
@@ -71,8 +70,7 @@ describe('no other address', () => {
   });
 
   it('is in the UI schema', () => {
-    expect(registrationUISchema.payment['ui:order']).not.toContain('payer_billing_address');
-    expect(registrationUISchema.payment).not.toHaveProperty('payer_billing_address');
+    expect(JSON.stringify(registrationUISchema)).not.toContain('payer_billing_address');
     expect(camperOrder).not.toContain('address_different_than_payer');
     expect(JSON.stringify(registrationUISchema)).not.toContain('"ui:field":"Address"');
   });
@@ -90,6 +88,12 @@ describe('carpool', () => {
       { const: 'none', title: 'I wish not to participate in a carpool' },
     ]);
     expect(Object.keys(carpoolOptions)).toEqual(carpool.oneOf.map(option => option.const));
+  });
+
+  it('says a match isn\'t guaranteed, and that contact details go to other carpoolers', () => {
+    expect(carpool.description).toBe(carpoolDescription);
+    expect(carpoolDescription).toBe('We\'ll do our best to match you with other campers, but we can\'t guarantee a match. '
+      + 'By choosing to take part in a carpool, you agree that we may share your contact information with other carpool participants.');
   });
 
   it('starts as not taking part, and can\'t be left blank', () => {

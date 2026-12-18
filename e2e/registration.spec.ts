@@ -2,9 +2,10 @@ import type { PromoCode } from '@camphoric/camphoric-event-import-spec';
 import { expect, test, type CamperSection, type RegistrationForm } from '@camphoric/camphoric-event-import-tools/e2e';
 import type { Page } from '@playwright/test';
 
+import { carpoolDescription } from '../camperSchema.ts';
 import event from '../index.ts';
 import promoCodes from '../promoCodes.ts';
-import { CARPOOL, CARPOOL_NOTES, CARPOOL_SEATS, expectRejected, fillRequired } from './forms.ts';
+import { CAMPER_PHONE, CARPOOL, CARPOOL_NOTES, CARPOOL_SEATS, expectRejected, fillRequired } from './forms.ts';
 
 const [firstTime, referrer] = promoCodes;
 
@@ -89,12 +90,10 @@ test('a registration missing required answers isn\'t submitted', async ({ page, 
 test('a registration goes through, paying by check', async ({ page, registration }) => {
   await registration.open();
   await registration.fill('Registrant email', 'pat@example.com');
-  await registration.fill('Billing First Name', 'Pat');
-  await registration.fill('Billing Last Name', 'Example');
-  await registration.fill('Phone Number', '+1 555 123 5678');
   const camper = registration.camper(1);
   await camper.fill('First name', 'Pat');
   await camper.fill('Last name', 'Example');
+  await camper.fill('Camper phone', '+1 555 123 5678');
   await camper.fill('ZIP code or Postal Code', '94000');
   await camper.fill('City', 'Exampleton');
   await camper.select('Gender', 'Nonbinary/other');
@@ -122,9 +121,20 @@ test('only the campers are asked where they come from', async ({ registration })
   }
 });
 
+// No payer or billing details: each camper gives their own name and phone
+test('the form asks for no billing details', async ({ page, registration }) => {
+  await registration.open();
+  for (const gone of ['Billing First Name', 'Billing Last Name', 'Phone Number']) {
+    await expect(registration.field(gone)).toHaveCount(0);
+  }
+  await expect(page.getByText('Payment information')).toHaveCount(0);
+  await expect(registration.camper(1).field(CAMPER_PHONE)).toBeVisible();
+});
+
 test('a camper says whether they would carpool, not taking part by default', async ({ registration }) => {
   const camper = await fillRequired(registration);
   await expect(camper.field(CARPOOL)).toHaveValue('I wish not to participate in a carpool');
+  await expect(camper.message(carpoolDescription)).toBeVisible();
   await expect(camper.field(CARPOOL_SEATS)).toHaveCount(0);
   await expect(camper.field(CARPOOL_NOTES)).toHaveCount(0);
 

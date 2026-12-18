@@ -47,35 +47,12 @@ recommendations may be sent out shortly before camp.
       'required': ['zip_code', 'city']
     },
   },
+  // No payer or billing details: Camphoric takes the registrant's email
+  // itself, and each camper gives their own name and phone (camperSchema.ts)
   'required': [
-    'campers', 'payment',
+    'campers',
   ],
   'properties': {
-    'payment': {
-      'title': 'Payment information',
-      'type': 'object',
-      'required': [
-        'payer_first_name', 'payer_last_name', 'payer_number',
-      ],
-      'properties': {
-        'payer_first_name': {
-          'type': 'string',
-          'maxLength': 50,
-          'title': 'Billing First Name'
-        },
-        'payer_last_name': {
-          'type': 'string',
-          'maxLength': 50,
-          'title': 'Billing Last Name'
-        },
-        'payer_number': {
-          'type': 'string',
-          'maxLength': 20,
-          'pattern': '^\\+[0-9]+$',
-          'title': 'Phone Number'
-        },
-      },
-    },
     'lta_donation': {
       'type': 'integer',
       'minimum': 0,

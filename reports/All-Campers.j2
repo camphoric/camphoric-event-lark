@@ -1,3 +1,6 @@
+{#- The billing details an older registration gave, no longer asked (read
+    with get(), the question's name a variable, as it isn't on the form now) -#}
+{%- set old_payment_question = 'payment' -%}
 {%- set parking_short = {
   "Long Term": "LT",
   "Vehicle Camp 1": "V1",
@@ -44,7 +47,7 @@ last,first,age,crew,camp,lodging,email,phone,parking,tenttag,session,arrived,id
   {{- camp }},
   {{- lodging_short}},
   {{- camper.attributes.email or camper.registration.registrant_email or '-'}},
-  {{- (camper.registration.attributes.payment or {}).payer_number or '-'}},
+  {{- (camper.attributes.phone or (camper.registration.attributes.get(old_payment_question) or {}).get('payer_number') or '-') | csv }},
 	{{- '"' ~ parking.text -}}",
   {%- if not lodging_set -%}
 		unassigned

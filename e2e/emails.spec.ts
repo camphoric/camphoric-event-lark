@@ -46,6 +46,8 @@ test('the confirmation email lists what was chosen, to the cent', async ({ page,
 
   const total = pricing.full_adult + 2 * pricing.camper_parking_pass + pricing.name_badge + 20;
   const text = await confirmation(admin, to);
+  // Greeting the first camper: the form asks for no billing name
+  expect(text).toMatch(/^Dear Pat Example,/m);
   expect(text).toContain(`Tuition: ${dollars(pricing.full_adult)}`);
   expect(text).toContain(`Parking Passes Total: ${dollars(2 * pricing.camper_parking_pass)}`);
   expect(text.match(/^- Regular car/gm)).toHaveLength(2);

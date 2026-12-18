@@ -25,25 +25,11 @@ const shortAddress = {
 export default {
   'ui:order': [
     'registrant_email',
-    'payment',
     'campers',
     'lta_donation',
     'how_did_you_hear',
     'comments',
   ],
-  'payment': {
-    'contentClassNames': 'camphoric-payment',
-    'ui:order': [
-      'payer_first_name',
-      'payer_last_name',
-      'payer_number',
-      'payment_type',
-      'paypal_email',
-    ],
-    'payer_number': {
-      'ui:widget': 'PhoneInput'
-    },
-  },
   'campers': {
     // For some reason the title and description have to stay in the
     // ui-schema, or their duplicated for each camper

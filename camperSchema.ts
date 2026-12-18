@@ -23,6 +23,10 @@ const carpoolNotes = {
   'description': 'Anything about your carpool needs: where you can meet, when you can leave, room for gear.',
 };
 
+// Shown under the carpool question (Camphoric shows a select's description)
+export const carpoolDescription = 'We\'ll do our best to match you with other campers, but we can\'t guarantee a match. '
+  + 'By choosing to take part in a carpool, you agree that we may share your contact information with other carpool participants.';
+
 export default {
   'type': 'object',
   'required': [
@@ -31,6 +35,7 @@ export default {
     'gender',
     'session',
     'meals',
+    'phone',
     'camper_address',
     // (Required, so the answer can't be cleared: it starts as none)
     'carpool',
@@ -104,10 +109,10 @@ export default {
       'type': 'string',
       'format': 'email',
     },
-    // So carpools can reach each camper, not only the payer (#22)
+    // Each camper's own, for carpools and for camp to reach them (#22). The
+    // registration has no phone of its own (no billing details): this is it.
     'phone': {
       'title': 'Camper phone',
-      'description': 'Optional. For carpooling: leave it blank to use the billing phone number.',
       'type': 'string',
       'maxLength': 20,
       'pattern': '^\\+[0-9]+$',
@@ -119,6 +124,7 @@ export default {
     'carpool': {
       'type': 'string',
       'title': 'Carpool',
+      'description': carpoolDescription,
       'oneOf': Object.entries(carpoolOptions).map(([value, title]) => ({ 'const': value, title })),
       'default': 'none',
     },
