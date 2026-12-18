@@ -12,13 +12,12 @@ import { DONATION, fillRequired, parkingPasses, UNFILLED } from './forms.ts';
 const text = (page: Page) => page.locator('body').innerText();
 
 // The form with every optional section open: a badge, a volunteer, a parking
-// pass, a second camper's address
+// pass
 async function openEverything(page: Page, registration: Parameters<typeof fillRequired>[0]) {
   const camper = await fillRequired(registration);
   await camper.select('I would like to purchase a name badge for $5', 'Yes');
   await camper.select('Willing to help', 'Yes');
   await parkingPasses(camper).add();
-  await camper.check('This camper\'s address is different than the billing address');
   return camper;
 }
 
@@ -72,7 +71,6 @@ test('no template value is left unfilled', async ({ page, registration }) => {
   };
   await check();
   // (Back to answers that go through)
-  await camper.field('This camper\'s address is different than the billing address').uncheck();
   await camper.select('Willing to help', 'No');
   await camper.fill('Name for name badge', 'Pat');
   await registration.fill(DONATION, '20');

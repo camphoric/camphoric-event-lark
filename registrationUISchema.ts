@@ -16,15 +16,10 @@ Latin America, North America, Spain, and France
 The Middle East, Greece, Asia, and Africa
 `;
 
-const address = {
-  'ui:field': 'Address',
-  'ui:order': [
-    'street_address',
-    'city',
-    'state_or_province',
-    'zip_code',
-    'country',
-  ],
+// A camper's ZIP code and city, with Camphoric's ShortAddress field (v0.23.0
+// or later; a Camphoric without it shows an "unsupported field" error)
+const shortAddress = {
+  'ui:field': 'ShortAddress',
 };
 
 export default {
@@ -41,12 +36,10 @@ export default {
     'ui:order': [
       'payer_first_name',
       'payer_last_name',
-      'payer_billing_address',
       'payer_number',
       'payment_type',
       'paypal_email',
     ],
-    'payer_billing_address': address,
     'payer_number': {
       'ui:widget': 'PhoneInput'
     },
@@ -66,8 +59,8 @@ export default {
         'last_name',
         'email',
         'phone',
-        'address_different_than_payer',
         'camper_address',
+        'carpool',
         'gender',
         'age',
         'session',
@@ -76,7 +69,7 @@ export default {
         '*',
         'name_badge',
       ],
-      'camper_address': address,
+      'camper_address': shortAddress,
       'phone': {
         'ui:widget': 'PhoneInput'
       },

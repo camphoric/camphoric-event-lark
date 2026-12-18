@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 
 import event from '../index.ts';
 import promoCodes from '../promoCodes.ts';
+import { CARPOOL, fillRequired } from './forms.ts';
 
 const [firstTime, referrer] = promoCodes;
 
@@ -90,20 +91,42 @@ test('a registration goes through, paying by check', async ({ page, registration
   await registration.fill('Registrant email', 'pat@example.com');
   await registration.fill('Billing First Name', 'Pat');
   await registration.fill('Billing Last Name', 'Example');
-  await registration.fill('Address', '1 Example Way');
-  await registration.fill('City', 'Exampleton');
-  await registration.fill('State or Province', 'CA');
-  await registration.fill('ZIP code or Postal Code', '94000');
   await registration.fill('Phone Number', '+1 555 123 5678');
   const camper = registration.camper(1);
   await camper.fill('First name', 'Pat');
   await camper.fill('Last name', 'Example');
+  await camper.fill('ZIP code or Postal Code', '94000');
+  await camper.fill('City', 'Exampleton');
   await camper.select('Gender', 'Nonbinary/other');
   await camper.select('When will you attend?', 'Full camp');
   await camper.select('What meals will you purchase?', 'No meals');
   await camper.chooseLodging('Let registrar assign my lodging');
   await registration.expectTotal(920);
 
+  await registration.submit();
+  await registration.expectPaymentStep();
+  await registration.payByCheck();
+  await expect(page).toHaveURL(/\/register\/finished$/);
+});
+
+// The form asks each camper only for a city and ZIP code, and no one else for
+// an address
+test('only the campers are asked where they come from', async ({ registration }) => {
+  await registration.open();
+  const camper = registration.camper(1);
+  await expect(camper.field('City')).toBeVisible();
+  await expect(camper.field('ZIP code or Postal Code')).toBeVisible();
+  await expect(registration.field('City')).toHaveCount(1);
+  for (const gone of ['State or Province', 'Country', /^Address/, 'Street address']) {
+    await expect(registration.field(gone)).toHaveCount(0);
+  }
+});
+
+test('a camper says whether they would carpool, not taking part by default', async ({ page, registration }) => {
+  const camper = await fillRequired(registration);
+  await expect(camper.field(CARPOOL)).toHaveValue('I wish not to participate in a carpool');
+  await camper.select(CARPOOL, 'I can either offer or join a carpool');
+  await expect(camper.field(CARPOOL)).toHaveValue('I can either offer or join a carpool');
   await registration.submit();
   await registration.expectPaymentStep();
   await registration.payByCheck();

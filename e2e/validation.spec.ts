@@ -117,6 +117,8 @@ test('a registration needs a camper', async ({ page, registration }) => {
   const camper = registration.camper(1);
   await camper.fill('First name', 'Pat');
   await camper.fill('Last name', 'Example');
+  await camper.fill('ZIP code or Postal Code', '94000');
+  await camper.fill('City', 'Exampleton');
   await camper.select('Gender', 'Nonbinary/other');
   await camper.select('When will you attend?', 'Full camp');
   await camper.select('What meals will you purchase?', 'No meals');

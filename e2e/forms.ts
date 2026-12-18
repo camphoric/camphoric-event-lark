@@ -13,6 +13,7 @@ export const BADGE = 'I would like to purchase a name badge for $5';
 export const MEALS = 'What meals will you purchase?';
 export const MEAL_TYPE = 'What types of meals do you want?';
 export const AGE = 'Age (at the beginning of camp)';
+export const CARPOOL = 'Carpool';
 
 // The client's money, as its ticker and payment step show it: $1,125.00
 export const money = (amount: number) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -52,13 +53,11 @@ const REQUIRED: [string, (registration: RegistrationForm, camper: CamperSection)
   ['Registrant email', r => r.fill('Registrant email', 'pat@example.com')],
   ['Billing First Name', r => r.fill('Billing First Name', 'Pat')],
   ['Billing Last Name', r => r.fill('Billing Last Name', 'Example')],
-  ['Address', r => r.fill('Address', '1 Example Way')],
-  ['City', r => r.fill('City', 'Exampleton')],
-  ['State or Province', r => r.fill('State or Province', 'CA')],
-  ['ZIP code or Postal Code', r => r.fill('ZIP code or Postal Code', '94000')],
   ['Phone Number', r => r.fill('Phone Number', '+1 555 123 5678')],
   ['First name', (_, c) => c.fill('First name', 'Pat')],
   ['Last name', (_, c) => c.fill('Last name', 'Example')],
+  ['ZIP code or Postal Code', (_, c) => c.fill('ZIP code or Postal Code', '94000')],
+  ['City', (_, c) => c.fill('City', 'Exampleton')],
   ['Gender', (_, c) => c.select('Gender', 'Nonbinary/other')],
   [MEALS, (_, c) => c.select(MEALS, 'No meals')],
   ['Select a camp', async (_, c) => { await c.chooseLodging('Let registrar assign my lodging'); }],

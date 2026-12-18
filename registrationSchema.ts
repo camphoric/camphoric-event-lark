@@ -1,5 +1,4 @@
 import { year } from './dates.ts';
-import countries from './countries.ts';
 
 export default {
   'title': `Lark Camp ${year} Registration`,
@@ -26,39 +25,26 @@ recommendations may be sent out shortly before camp.
       'minimum': 0,
       'default': 0
     },
-    'address': {
+    // Only the town a camper comes from, for carpooling: no street, state
+    // or country. Camphoric's ShortAddress field (registrationUISchema.ts)
+    // takes exactly these two, as strings: keep the names.
+    'short_address': {
       'type': 'object',
       'title': 'Address',
       'properties': {
-        'street_address': {
+        'zip_code': {
           'type': 'string',
-          'maxLength': 50,
-          'title': 'Address'
+          'minLength': 3,
+          'maxLength': 10,
+          'title': 'ZIP code or Postal Code'
         },
         'city': {
           'type': 'string',
           'maxLength': 50,
           'title': 'City'
         },
-        'state_or_province': {
-          'type': 'string',
-          'maxLength': 50,
-          'title': 'State or Province'
-        },
-        'zip_code':     {
-          'type': 'string',
-          'minLength': 3,
-          'maxLength': 10,
-          'title': 'ZIP code or Postal Code'
-        },
-        'country': {
-          'type': 'string',
-          'title': 'Country',
-          'enum': countries,
-          'default': 'United States'
-        }
       },
-      'required': ['street_address', 'city', 'state_or_province', 'zip_code', 'country']
+      'required': ['zip_code', 'city']
     },
   },
   'required': [
@@ -81,10 +67,6 @@ recommendations may be sent out shortly before camp.
           'type': 'string',
           'maxLength': 50,
           'title': 'Billing Last Name'
-        },
-        'payer_billing_address': {
-          'title': 'Billing Address',
-          '$ref': '#/definitions/address'
         },
         'payer_number': {
           'type': 'string',

@@ -27,6 +27,9 @@ one copy of it for every event; a spec major this event doesn't follow fails to 
 nesting a second copy. Camphoric's `RELEASE.md` ("What a spec version means") describes how a new
 spec major is rolled out.
 
+The form needs Camphoric v0.23.0 or later: each camper's ZIP code and city use its `ShortAddress`
+field, which an older Camphoric shows as an "unsupported field" error.
+
 To add generated registrations to an event imported into a running Camphoric, with an Admin's
 personal access token (here minted in Camphoric's development stack, beside this checkout; it
 lasts an hour):
@@ -68,7 +71,8 @@ playwright show-report`, gives the HTML report (with traces) that CI uploads.
   number cut short with "Please enter the whole phone number" (v0.20.0 or later),
   and `e2e/payment.spec.ts` expects going Back from the payment step to keep the last change
   (v0.20.1 or later), and `e2e/paymentTypes.spec.ts` expects Cash built in and Voucher not
-  (v0.21.0 or later), so the image must be Camphoric v0.21.0 or later.
+  (v0.21.0 or later), and the form's camper address uses the ShortAddress field (v0.23.0 or
+  later), so the image must be Camphoric v0.23.0 or later.
 - The tests need that throwaway server: its fake PayPal is what lets them pay online, so
   `CAMPHORIC_E2E_SERVER_URL` (importing into a running server) can't be used for them.
 - Every test, on desktop and mobile Chrome, shares the one imported event, so a registration one
@@ -152,12 +156,12 @@ gh workflow run upstream.yml -f force=true
 ```
 
 To run CI or E2E by hand against a given image tag (a pre-release, say) or exact package
-versions (an image of v0.21.0 or later, for the cancellation fee, phone number, going-back and
-payment type tests, and import-tools 3.x: the harness mints an API token in the server, and earlier versions
+versions (an image of v0.23.0 or later, for the cancellation fee, phone number, going-back and
+payment type tests and the ShortAddress field, and import-tools 3.x: the harness mints an API token in the server, and earlier versions
 sign in with a password v0.18.0 refuses):
 
 ```bash
-gh workflow run e2e.yml -f image_tag=v0.21.0
+gh workflow run e2e.yml -f image_tag=v0.23.0
 gh workflow run e2e.yml -f spec_version=1.3.0 -f tools_version=3.0.0
 gh workflow run ci.yml -f spec_version=1.3.0 -f tools_version=3.0.0
 ```

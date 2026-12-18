@@ -100,7 +100,7 @@ function makeCamper(
     meals: meal_plan === 'No meals'
       ? { meal_plan }
       : { meal_plan, meal_type: g.pick([...mealTypes, mealTypes[0]]) },
-    address_different_than_payer: false,
+    carpool: g.chance(0.5) ? 'none' : g.pick(['offer', 'need', 'either']),
     name_badge: adult && g.chance(0.4)
       ? { purchase: true, name: first_name, ...(g.chance(0.4) ? { pronouns: g.pick(['she/her', 'he/him', 'they/them']) } : {}) }
       : { purchase: false },
@@ -148,14 +148,15 @@ function makeRegistration(key: string, g: Gen) {
     if (lodging.path[1] === 'RV' && g.chance(0.2)) campers[0].parking_passes.push(parkingPass(g, { path: [] }));
   }
 
-  const address = g.address();
+  // the whole household comes from one town
+  const { city, zip_code } = g.address();
+  campers.forEach(camper => Object.assign(camper, { camper_address: { city, zip_code } }));
   return {
     registrant_email: email,
     payment: {
       payer_first_name: campers[0].first_name,
       payer_last_name: campers[0].last_name,
       payer_number: g.phone(),
-      payer_billing_address: { ...address, country: 'United States' },
     },
     campers,
     lta_donation: g.chance(0.2) ? g.pick([10, 25, 50, 100]) : 0,
