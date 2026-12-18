@@ -23,6 +23,10 @@ const carpoolNotes = {
   'description': 'Anything about your carpool needs: where you can meet, when you can leave, room for gear.',
 };
 
+// Shown under the carpool question (Camphoric shows a select's description)
+export const carpoolDescription = 'We\'ll do our best to match you with other campers, but we can\'t guarantee a match. '
+  + 'By choosing to take part in a carpool, you agree that we may share your contact information with other carpool participants.';
+
 export default {
   'type': 'object',
   'required': [
@@ -120,6 +124,7 @@ export default {
     'carpool': {
       'type': 'string',
       'title': 'Carpool',
+      'description': carpoolDescription,
       'oneOf': Object.entries(carpoolOptions).map(([value, title]) => ({ 'const': value, title })),
       'default': 'none',
     },

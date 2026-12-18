@@ -2,6 +2,7 @@ import type { PromoCode } from '@camphoric/camphoric-event-import-spec';
 import { expect, test, type CamperSection, type RegistrationForm } from '@camphoric/camphoric-event-import-tools/e2e';
 import type { Page } from '@playwright/test';
 
+import { carpoolDescription } from '../camperSchema.ts';
 import event from '../index.ts';
 import promoCodes from '../promoCodes.ts';
 import { CAMPER_PHONE, CARPOOL, CARPOOL_NOTES, CARPOOL_SEATS, expectRejected, fillRequired } from './forms.ts';
@@ -133,6 +134,7 @@ test('the form asks for no billing details', async ({ page, registration }) => {
 test('a camper says whether they would carpool, not taking part by default', async ({ registration }) => {
   const camper = await fillRequired(registration);
   await expect(camper.field(CARPOOL)).toHaveValue('I wish not to participate in a carpool');
+  await expect(camper.message(carpoolDescription)).toBeVisible();
   await expect(camper.field(CARPOOL_SEATS)).toHaveCount(0);
   await expect(camper.field(CARPOOL_NOTES)).toHaveCount(0);
 

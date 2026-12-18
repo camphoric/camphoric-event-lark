@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import camperSchema, { carpoolOptions } from '../camperSchema.ts';
+import camperSchema, { carpoolDescription, carpoolOptions } from '../camperSchema.ts';
 import registrationSchema from '../registrationSchema.ts';
 import registrationUISchema from '../registrationUISchema.ts';
 
@@ -88,6 +88,12 @@ describe('carpool', () => {
       { const: 'none', title: 'I wish not to participate in a carpool' },
     ]);
     expect(Object.keys(carpoolOptions)).toEqual(carpool.oneOf.map(option => option.const));
+  });
+
+  it('says a match isn\'t guaranteed, and that contact details go to other carpoolers', () => {
+    expect(carpool.description).toBe(carpoolDescription);
+    expect(carpoolDescription).toBe('We\'ll do our best to match you with other campers, but we can\'t guarantee a match. '
+      + 'By choosing to take part in a carpool, you agree that we may share your contact information with other carpool participants.');
   });
 
   it('starts as not taking part, and can\'t be left blank', () => {
