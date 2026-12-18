@@ -1,5 +1,6 @@
 {#- Each carpool answer (carpoolOptions in camperSchema.ts), shortened #}
 {%- set carpool = {'offer': 'Can offer a ride', 'need': 'Needs a ride', 'either': 'Either', 'none': 'No'} -%}
+{%- set old_different_question = 'address_different_than_payer' -%}
 {%- set rows = [] -%}
 {%- for camper in campers -%}
     {%- set full_path = camper.lodging.full_name if camper.lodging else '' -%}
@@ -7,12 +8,17 @@
     {%- set camp = 'Camp 1' if full_path.startswith('Camp 1') else camp -%}
     {%- set camp = 'Camp 2' if full_path.startswith('Camp 2') else camp -%}
     {%- set camp = 'Camp 3' if full_path.startswith('Camp 3') else camp -%}
-    {#- (A camper registered before the form asked every camper keeps the
-        payer's billing address) #}
-    {%- set address = camper.attributes.camper_address or (camper.registration.attributes.payment or {}).payer_billing_address or {} -%}
+    {#- A camper registered before the form asked every camper has the payer's
+        billing address, unless they said theirs was different: an address
+        typed and then unchecked stayed in the data. (Read with get(), and the
+        old question's name a variable, as neither is on the form now.) #}
+    {%- set different = camper.attributes.get(old_different_question) -%}
+    {%- set billing = (camper.registration.attributes.payment or {}).get('payer_billing_address') -%}
+    {%- set address = billing if (billing and different is sameas false) else camper.attributes.camper_address -%}
+    {%- set address = address or billing or {} -%}
     {%- do rows.append({'camper': camper, 'camp': camp, 'address': address, 'zip_code': address.zip_code or ''}) -%}
 {%- endfor -%}
-first, last, crew, zip, city, carpool, camp, session, arrival, email, phone
+first, last, crew, zip, city, carpool, seats, carpool notes, camp, session, arrival, email, phone
 {% for row in rows | sort(attribute="zip_code") -%}
     {%- set camper = row.camper -%}
     {%- set crew = camper.registration.registration_type.name if camper.registration.registration_type -%}
@@ -22,6 +28,9 @@ first, last, crew, zip, city, carpool, camp, session, arrival, email, phone
 	{{- (row.address.zip_code or '') | csv }},
 	{{- (row.address.city or '') | csv }},
 	{{- (carpool.get(camper.attributes.carpool) or camper.attributes.carpool or '') | csv }},
+  {#- (Only a camper who offers a ride, or carpools, has these) #}
+  {{- (camper.attributes.get('carpool_seats') or '') | csv }},
+  {{- (camper.attributes.get('carpool_notes') or '') | csv }},
   {{- row.camp | csv }},
   {{- (camper.attributes.session or '') | csv }},
 	{{- ( camper.stay[0] if camper.stay else '??' ) | csv }},

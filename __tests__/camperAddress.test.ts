@@ -92,11 +92,54 @@ describe('carpool', () => {
     expect(Object.keys(carpoolOptions)).toEqual(carpool.oneOf.map(option => option.const));
   });
 
-  it('starts as not taking part', () => {
+  it('starts as not taking part, and can\'t be left blank', () => {
     expect(carpool.default).toBe('none');
+    expect(camperSchema.required).toContain('carpool');
   });
 
-  it('comes right after the camper\'s address', () => {
-    expect(camperOrder.indexOf('carpool')).toBe(camperOrder.indexOf('camper_address') + 1);
+  it('comes right after the camper\'s address, then its seats and notes', () => {
+    const at = camperOrder.indexOf('camper_address');
+    expect(camperOrder.slice(at, at + 4)).toEqual(['camper_address', 'carpool', 'carpool_seats', 'carpool_notes']);
+  });
+
+  // The fields each answer adds, and those it requires
+  const branches = camperSchema.dependencies.carpool.oneOf;
+  const branchFor = (answer: string) => {
+    const matching = branches.filter(branch => (branch.properties.carpool.enum as string[]).includes(answer));
+    expect(matching).toHaveLength(1);
+    const [branch] = matching;
+    return {
+      added: Object.keys(branch.properties).filter(name => name !== 'carpool'),
+      required: 'required' in branch ? branch.required : [],
+    };
+  };
+
+  it('has one branch for each answer', () => {
+    expect(branches.flatMap(branch => branch.properties.carpool.enum).sort())
+      .toEqual(Object.keys(carpoolOptions).sort());
+  });
+
+  it('asks a driver how many people, 1 to 4, and lets them add notes', () => {
+    for (const answer of ['offer', 'either']) {
+      expect(branchFor(answer)).toEqual({ added: ['carpool_seats', 'carpool_notes'], required: ['carpool_seats'] });
+    }
+    const seats = branches.find(branch => 'carpool_seats' in branch.properties)!.properties.carpool_seats;
+    expect(seats).toEqual({
+      type: 'integer', title: 'How many people can you accommodate?', minimum: 1, maximum: 4,
+    });
+  });
+
+  it('lets someone who needs a ride add notes, but asks for no seats', () => {
+    expect(branchFor('need')).toEqual({ added: ['carpool_notes'], required: [] });
+  });
+
+  it('asks nothing more of someone who won\'t carpool', () => {
+    expect(branchFor('none')).toEqual({ added: [], required: [] });
+  });
+
+  it('takes notes as an optional text area', () => {
+    const notes = branches.find(branch => 'carpool_notes' in branch.properties)!.properties.carpool_notes;
+    expect(notes).toMatchObject({ type: 'string', maxLength: 500, title: 'Carpool notes' });
+    expect(registrationUISchema.campers.items.carpool_notes['ui:widget']).toBe('textarea');
   });
 });

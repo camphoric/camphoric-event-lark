@@ -20,6 +20,14 @@ export default {
   'campers.*.name_badge.purchase': {
     const: 'Your name badge is free: please choose Yes.',
   },
+  'campers.*.carpool_seats': {
+    type: 'Please enter a number of people from 1 to 4.',
+    minimum: 'Please enter a number of people from 1 to 4.',
+    maximum: 'Please enter a number of people from 1 to 4.',
+  },
+  'campers.*.carpool_notes': {
+    maxLength: 'Carpool notes can be at most 500 characters.',
+  },
   // Madelyn: volunteering without credentials gave a page of errors
   'campers.*.good_samaritan.credentials': {
     required: 'Please list your credentials.',

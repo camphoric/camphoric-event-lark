@@ -15,8 +15,8 @@ import { mealsLookup, ageLookup } from './pricing/camperPricingLogic.ts';
  * - every lodging kind the form offers: tents and RVs in each camp, cabins,
  *   registrar's choice, and shared lodging
  * - name badges (with and without pronouns), medical volunteers, campers with
- *   their own email, phone or address, every carpool answer, and 0 to 3
- *   parking passes of every kind
+ *   their own email, phone or address, every carpool answer (with seats and
+ *   notes), and 0 to 3 parking passes of every kind
  * - donations, comments, campers from abroad, and the 50% deposit
  * - names, towns and comments a CSV report has to quote or escape:
  *   commas, quotes, apostrophes, accents, hyphens and line breaks
@@ -83,8 +83,21 @@ interface Household {
 
 const at = (city: string, zip_code: string): Address => ({ city, zip_code });
 
-// Each carpool answer in turn, so every one is in the samples
+// Each carpool answer in turn, so every one is in the samples, with 1 to 4
+// seats for a driver, and notes (one a CSV report has to quote) now and then
 const CARPOOLS = Object.keys(carpoolOptions) as Carpool[];
+const CARPOOL_NOTES = [
+  'Leaving Friday after work, from the BART station',
+  'Room for one, plus a cello',
+  'Can meet anywhere on "Highway 1", or nearby',
+];
+
+function carpoolAnswers(n: number) {
+  const carpool = CARPOOLS[n % CARPOOLS.length];
+  if (carpool === 'none') return { carpool };
+  const notes = n % 3 === 0 ? {} : { carpool_notes: CARPOOL_NOTES[n % CARPOOL_NOTES.length] };
+  return carpool === 'need' ? { carpool, ...notes } : { carpool, carpool_seats: (n % 4) + 1, ...notes };
+}
 
 // Meals: all meals, just dinners, or a half's meals, with their type
 const F = (type: MealType = 'Non-Vegetarian'): Meals => ({ plan: 'F', type });
@@ -701,7 +714,7 @@ function makeRegistration(household: Household, index: number, lodgingMap: Lodgi
         name_badge: camper.badge ? { purchase: true, ...camper.badge } : { purchase: false },
         good_samaritan: camper.volunteer ? { volunteer: true, ...camper.volunteer } : { volunteer: false },
         camper_address: camper.address ?? household.address,
-        carpool: CARPOOLS[(index + i) % CARPOOLS.length],
+        ...carpoolAnswers(index + i),
         parking_passes: (camper.passes ?? []).map(([vehicle_type, pass_type]) => ({ vehicle_type, pass_type })),
         lodging: {
           lodging_requested: {

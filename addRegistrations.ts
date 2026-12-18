@@ -100,7 +100,7 @@ function makeCamper(
     meals: meal_plan === 'No meals'
       ? { meal_plan }
       : { meal_plan, meal_type: g.pick([...mealTypes, mealTypes[0]]) },
-    carpool: g.chance(0.5) ? 'none' : g.pick(['offer', 'need', 'either']),
+    ...carpoolAnswers(g),
     name_badge: adult && g.chance(0.4)
       ? { purchase: true, name: first_name, ...(g.chance(0.4) ? { pronouns: g.pick(['she/her', 'he/him', 'they/them']) } : {}) }
       : { purchase: false },
@@ -113,6 +113,15 @@ function makeCamper(
       ...(sharedWith ? { lodging_shared: true, lodging_shared_with: sharedWith } : {}),
     },
   };
+}
+
+// whether the camper would carpool: half don't; a driver says how many they
+// can take; some add notes
+function carpoolAnswers(g: Gen) {
+  if (g.chance(0.5)) return { carpool: 'none' };
+  const carpool = g.pick(['offer', 'need', 'either']);
+  const notes = g.chance(0.3) ? { carpool_notes: g.pick(['Leaving Friday morning', 'Room for a guitar', 'Can meet in town']) } : {};
+  return carpool === 'need' ? { carpool, ...notes } : { carpool, carpool_seats: g.int(1, 4), ...notes };
 }
 
 // a pass for the household's vehicle, matched to where it's camping
