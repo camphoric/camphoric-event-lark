@@ -6,8 +6,8 @@ const subject = `Lark Camp ${year} Registration Confirmation`;
 // line, as Mustache did for a tag alone on its line; `-%}` is used after lines
 // ending in a markdown line break (trailing spaces), which `{%-` would eat.
 const template = `
-{%- set payer = registration.attributes.payment or {} %}
-Dear {{ payer.payer_first_name }} {{ payer.payer_last_name }},
+{%- set first = ((campers | first).attributes if campers else {}) %}
+Dear {{ first.first_name }} {{ first.last_name }},
 
 We’ve received your online registration for Lark Camp ${year}. Please remember
 that lodging choices are first come – first served. We will do our best to

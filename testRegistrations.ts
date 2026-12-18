@@ -696,21 +696,15 @@ const mealsOf = (camper: Camper) => (camper.meals
   : { meal_plan: 'No meals' });
 
 function makeRegistration(household: Household, index: number, lodgingMap: LodgingLookup): SampleRegistration {
-  const [payer] = household.campers;
   return {
     formData: {
-      payment: {
-        payer_first_name: payer.first,
-        payer_last_name: payer.last,
-        payer_number: household.phone,
-      },
       campers: household.campers.map((camper, i) => ({
         first_name: camper.first,
         last_name: camper.last,
         ...(camper.age ? { age: ageLookup[camper.age] } : {}),
         gender: camper.gender,
         ...(camper.email ? { email: camper.email } : {}),
-        ...(camper.phone ? { phone: camper.phone } : {}),
+        phone: camper.phone ?? household.phone,
         session: camper.session ?? 'Full camp',
         meals: mealsOf(camper),
         name_badge: camper.badge ? { purchase: true, ...camper.badge } : { purchase: false },

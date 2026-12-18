@@ -157,16 +157,12 @@ function makeRegistration(key: string, g: Gen) {
     if (lodging.path[1] === 'RV' && g.chance(0.2)) campers[0].parking_passes.push(parkingPass(g, { path: [] }));
   }
 
-  // the whole household comes from one town
+  // the whole household comes from one town, and shares one phone
   const { city, zip_code } = g.address();
-  campers.forEach(camper => Object.assign(camper, { camper_address: { city, zip_code } }));
+  const phone = g.phone();
+  campers.forEach(camper => Object.assign(camper, { camper_address: { city, zip_code }, phone }));
   return {
     registrant_email: email,
-    payment: {
-      payer_first_name: campers[0].first_name,
-      payer_last_name: campers[0].last_name,
-      payer_number: g.phone(),
-    },
     campers,
     lta_donation: g.chance(0.2) ? g.pick([10, 25, 50, 100]) : 0,
     how_did_you_hear: g.chance(0.6) ? g.pick(howHeard) : '',

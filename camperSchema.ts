@@ -31,6 +31,7 @@ export default {
     'gender',
     'session',
     'meals',
+    'phone',
     'camper_address',
     // (Required, so the answer can't be cleared: it starts as none)
     'carpool',
@@ -104,10 +105,10 @@ export default {
       'type': 'string',
       'format': 'email',
     },
-    // So carpools can reach each camper, not only the payer (#22)
+    // Each camper's own, for carpools and for camp to reach them (#22). The
+    // registration has no phone of its own (no billing details): this is it.
     'phone': {
       'title': 'Camper phone',
-      'description': 'Optional. For carpooling: leave it blank to use the billing phone number.',
       'type': 'string',
       'maxLength': 20,
       'pattern': '^\\+[0-9]+$',

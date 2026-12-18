@@ -13,6 +13,7 @@ export const BADGE = 'I would like to purchase a name badge for $5';
 export const MEALS = 'What meals will you purchase?';
 export const MEAL_TYPE = 'What types of meals do you want?';
 export const AGE = 'Age (at the beginning of camp)';
+export const CAMPER_PHONE = 'Camper phone';
 export const CARPOOL = 'Carpool';
 export const CARPOOL_SEATS = 'How many people can you accommodate?';
 export const CARPOOL_NOTES = 'Carpool notes';
@@ -53,11 +54,9 @@ export async function camperFor(registration: RegistrationForm, session: string)
 // Each required answer of a registration with one camper, by the field's label
 const REQUIRED: [string, (registration: RegistrationForm, camper: CamperSection) => Promise<void>][] = [
   ['Registrant email', r => r.fill('Registrant email', 'pat@example.com')],
-  ['Billing First Name', r => r.fill('Billing First Name', 'Pat')],
-  ['Billing Last Name', r => r.fill('Billing Last Name', 'Example')],
-  ['Phone Number', r => r.fill('Phone Number', '+1 555 123 5678')],
   ['First name', (_, c) => c.fill('First name', 'Pat')],
   ['Last name', (_, c) => c.fill('Last name', 'Example')],
+  [CAMPER_PHONE, (_, c) => c.fill(CAMPER_PHONE, '+1 555 123 5678')],
   ['ZIP code or Postal Code', (_, c) => c.fill('ZIP code or Postal Code', '94000')],
   ['City', (_, c) => c.fill('City', 'Exampleton')],
   ['Gender', (_, c) => c.select('Gender', 'Nonbinary/other')],

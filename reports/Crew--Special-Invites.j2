@@ -10,14 +10,18 @@
   8: "management",
   3: "kitchen-partial",
 } -%}
+{#- The billing details an older registration gave, no longer asked (read
+    with get(), the question's name a variable, as it isn't on the form now) -#}
+{%- set old_payment_question = 'payment' -%}
 last, first, registration_type, email, phone
 {% for camper in campers | sort(attribute="attributes.last_name") -%}
   {{ camper.attributes.last_name | csv }},{{ camper.attributes.first_name | csv }},
   {%- set reg = camper.registration -%}
   {{- regTypeLookup[reg.registration_type.id if reg.registration_type]}},
   {{- reg.registrant_email}},
-  {%- if reg.attributes.payment and reg.attributes.payment.payer_number -%}
-    {{- reg.attributes.payment.payer_number -}}
+  {%- set phone = camper.attributes.phone or (reg.attributes.get(old_payment_question) or {}).get('payer_number') -%}
+  {%- if phone -%}
+    {{- phone -}}
   {%- else -%}
 no phone
   {%- endif %}

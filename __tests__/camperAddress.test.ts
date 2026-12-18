@@ -61,7 +61,6 @@ describe('a camper\'s address', () => {
 
 describe('no other address', () => {
   it('is on the form: no billing address, and no full address definition', () => {
-    expect(registrationSchema.properties.payment.properties).not.toHaveProperty('payer_billing_address');
     expect(Object.keys(definitions)).not.toContain('address');
     const everyKey = new Set([...keysOf(registrationSchema), ...keysOf(camperSchema)]);
     for (const field of ['street_address', 'state_or_province', 'country', 'payer_billing_address']) {
@@ -71,8 +70,7 @@ describe('no other address', () => {
   });
 
   it('is in the UI schema', () => {
-    expect(registrationUISchema.payment['ui:order']).not.toContain('payer_billing_address');
-    expect(registrationUISchema.payment).not.toHaveProperty('payer_billing_address');
+    expect(JSON.stringify(registrationUISchema)).not.toContain('payer_billing_address');
     expect(camperOrder).not.toContain('address_different_than_payer');
     expect(JSON.stringify(registrationUISchema)).not.toContain('"ui:field":"Address"');
   });
