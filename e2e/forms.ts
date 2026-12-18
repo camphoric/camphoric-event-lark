@@ -139,7 +139,8 @@ export async function expectRejected(page: Page, registration: RegistrationForm)
   await registration.submit();
   // (Give an accepted submission time to move on to the payment step)
   if (await posted) await page.waitForLoadState('networkidle');
-  await expect(page).toHaveURL(/\/register\/registration$/);
+  // (An invitation's form keeps its email and code in the query)
+  await expect(page).toHaveURL(/\/register\/registration(\?.*)?$/);
 }
 
 /** Expects none of the raw JSON-schema messages anywhere on the page. */
