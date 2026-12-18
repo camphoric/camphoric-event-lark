@@ -95,8 +95,10 @@ const CARPOOL_NOTES = [
 function carpoolAnswers(n: number) {
   const carpool = CARPOOLS[n % CARPOOLS.length];
   if (carpool === 'none') return { carpool };
-  const notes = n % 3 === 0 ? {} : { carpool_notes: CARPOOL_NOTES[n % CARPOOL_NOTES.length] };
-  return carpool === 'need' ? { carpool, ...notes } : { carpool, carpool_seats: (n % 4) + 1, ...notes };
+  // (Counted per answer, so each answer goes through every seat count and note)
+  const turn = Math.floor(n / CARPOOLS.length);
+  const notes = turn % 4 === 3 ? {} : { carpool_notes: CARPOOL_NOTES[turn % CARPOOL_NOTES.length] };
+  return carpool === 'need' ? { carpool, ...notes } : { carpool, carpool_seats: (turn % 4) + 1, ...notes };
 }
 
 // Meals: all meals, just dinners, or a half's meals, with their type

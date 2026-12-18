@@ -14,7 +14,7 @@
         old question's name a variable, as neither is on the form now.) #}
     {%- set different = camper.attributes.get(old_different_question) -%}
     {%- set billing = (camper.registration.attributes.payment or {}).get('payer_billing_address') -%}
-    {%- set address = billing if (billing and different is sameas false) else camper.attributes.camper_address -%}
+    {%- set address = billing if (billing and different is not none and different in [false, '']) else camper.attributes.camper_address -%}
     {%- set address = address or billing or {} -%}
     {%- do rows.append({'camper': camper, 'camp': camp, 'address': address, 'zip_code': address.zip_code or ''}) -%}
 {%- endfor -%}
@@ -28,9 +28,10 @@ first, last, crew, zip, city, carpool, seats, carpool notes, camp, session, arri
 	{{- (row.address.zip_code or '') | csv }},
 	{{- (row.address.city or '') | csv }},
 	{{- (carpool.get(camper.attributes.carpool) or camper.attributes.carpool or '') | csv }},
-  {#- (Only a camper who offers a ride, or carpools, has these) #}
-  {{- (camper.attributes.get('carpool_seats') or '') | csv }},
-  {{- (camper.attributes.get('carpool_notes') or '') | csv }},
+  {#- Seats for a driver, notes for anyone carpooling: an answer changed
+      afterwards leaves the old ones in the data #}
+  {{- ((camper.attributes.get('carpool_seats') if camper.attributes.carpool in ['offer', 'either']) or '') | csv }},
+  {{- ((camper.attributes.get('carpool_notes') if camper.attributes.carpool in ['offer', 'need', 'either']) or '') | csv }},
   {{- row.camp | csv }},
   {{- (camper.attributes.session or '') | csv }},
 	{{- ( camper.stay[0] if camper.stay else '??' ) | csv }},
