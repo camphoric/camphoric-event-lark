@@ -1,3 +1,5 @@
+{#- Each carpool answer (carpoolOptions in camperSchema.ts), shortened #}
+{%- set carpool = {'offer': 'Can offer a ride', 'need': 'Needs a ride', 'either': 'Either', 'none': 'No'} -%}
 {%- set rows = [] -%}
 {%- for camper in campers -%}
     {%- set full_path = camper.lodging.full_name if camper.lodging else '' -%}
@@ -5,24 +7,21 @@
     {%- set camp = 'Camp 1' if full_path.startswith('Camp 1') else camp -%}
     {%- set camp = 'Camp 2' if full_path.startswith('Camp 2') else camp -%}
     {%- set camp = 'Camp 3' if full_path.startswith('Camp 3') else camp -%}
-    {%- set address = (camper.registration.attributes.payment or {}).payer_billing_address -%}
-    {%- set address = camper.attributes.camper_address if camper.attributes.address_different_than_payer else address -%}
-    {%- set address = address or {} -%}
+    {#- (A camper registered before the form asked every camper keeps the
+        payer's billing address) #}
+    {%- set address = camper.attributes.camper_address or (camper.registration.attributes.payment or {}).payer_billing_address or {} -%}
     {%- do rows.append({'camper': camper, 'camp': camp, 'address': address, 'zip_code': address.zip_code or ''}) -%}
 {%- endfor -%}
-last, first, crew, diff, zip, state, city, address, country, camp, session, arrival, email, phone
+first, last, crew, zip, city, carpool, camp, session, arrival, email, phone
 {% for row in rows | sort(attribute="zip_code") -%}
     {%- set camper = row.camper -%}
     {%- set crew = camper.registration.registration_type.name if camper.registration.registration_type -%}
 	{{  (camper.attributes.first_name or '') | csv }},
   {{- (camper.attributes.last_name or '') | csv }},
   {{- (crew or 'camper') | csv }},
-  {{- (camper.attributes.address_different_than_payer | string) | csv }},
 	{{- (row.address.zip_code or '') | csv }},
-	{{- (row.address.state_or_province or '') | csv }},
 	{{- (row.address.city or '') | csv }},
-	{{- (row.address.street_address or '') | csv }},
-	{{- (row.address.country or '') | csv }},
+	{{- (carpool.get(camper.attributes.carpool) or camper.attributes.carpool or '') | csv }},
   {{- row.camp | csv }},
   {{- (camper.attributes.session or '') | csv }},
 	{{- ( camper.stay[0] if camper.stay else '??' ) | csv }},

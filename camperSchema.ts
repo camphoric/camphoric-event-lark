@@ -8,6 +8,14 @@ export const sessionTypes = {
   B: 'Half camp - 2nd half',
 };
 
+// Whether a camper would carpool to camp: { value: what the form shows }
+export const carpoolOptions = {
+  offer: 'I can offer a ride',
+  need: 'I need a ride',
+  either: 'I can either offer or join a carpool',
+  none: 'I wish not to participate in a carpool',
+};
+
 export default {
   'type': 'object',
   'required': [
@@ -15,32 +23,10 @@ export default {
     'last_name',
     'gender',
     'session',
-    'meals'
+    'meals',
+    'camper_address',
   ],
   'dependencies': {
-    'address_different_than_payer': {
-      'oneOf': [
-        {
-          'properties': {
-            'address_different_than_payer': {
-              'enum': [false, ''],
-            },
-          },
-        },
-        {
-          'properties': {
-            'address_different_than_payer': {
-              'enum': [true],
-            },
-            'camper_address': {
-              'title': 'Address',
-              '$ref': '#/definitions/address'
-            },
-          },
-          'required': ['camper_address'],
-        },
-      ],
-    },
     'session': {
       'oneOf': [
         {
@@ -87,6 +73,16 @@ export default {
       'type': 'string',
       'maxLength': 20,
       'pattern': '^\\+[0-9]+$',
+    },
+    'camper_address': {
+      'title': 'Address',
+      '$ref': '#/definitions/short_address'
+    },
+    'carpool': {
+      'type': 'string',
+      'title': 'Carpool',
+      'oneOf': Object.entries(carpoolOptions).map(([value, title]) => ({ 'const': value, title })),
+      'default': 'none',
     },
     'gender': {
       'type': 'string',
@@ -212,11 +208,6 @@ help.
           'default': false,
         },
       },
-    },
-    'address_different_than_payer': {
-      'type': 'boolean',
-      'title': 'This camper\'s address is different than the billing address',
-      'default': false,
     },
     'parking_passes': {
       'type': 'array',

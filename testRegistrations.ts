@@ -1,4 +1,5 @@
 import type { LodgingLookup, SampleRegistration } from '@camphoric/camphoric-event-import-spec';
+import { carpoolOptions } from './camperSchema.ts';
 import { mealsLookup, ageLookup } from './pricing/camperPricingLogic.ts';
 
 /*
@@ -14,9 +15,10 @@ import { mealsLookup, ageLookup } from './pricing/camperPricingLogic.ts';
  * - every lodging kind the form offers: tents and RVs in each camp, cabins,
  *   registrar's choice, and shared lodging
  * - name badges (with and without pronouns), medical volunteers, campers with
- *   their own email, phone or address, and 0 to 3 parking passes of every kind
- * - donations, comments, payers abroad, and the 50% deposit
- * - names, addresses and comments a CSV report has to quote or escape:
+ *   their own email, phone or address, every carpool answer, and 0 to 3
+ *   parking passes of every kind
+ * - donations, comments, campers from abroad, and the 50% deposit
+ * - names, towns and comments a CSV report has to quote or escape:
  *   commas, quotes, apostrophes, accents, hyphens and line breaks
  *
  * Each household is a group of fictional characters from a film, show,
@@ -40,13 +42,13 @@ type VehicleType = 'Regular car' | 'RV under 15\' long' | 'RV 15\'-20\' long';
 type PassType = 'Long Term' | 'Vehicle Camp 1' | 'Vehicle Camp 2' | 'Vehicle Camp 3' | 'Short Term'
   | 'Camp 1' | 'Camp 2' | 'Camp 3' | 'Park Anywhere';
 
+// Where a camper comes from (the form's short address)
 interface Address {
-  street_address: string,
   city: string,
-  state_or_province: string,
   zip_code: string,
-  country: string,
 }
+
+type Carpool = keyof typeof carpoolOptions;
 
 interface Camper {
   first: string,
@@ -62,11 +64,13 @@ interface Camper {
   phone?: string,
   badge?: { name: string, pronouns?: string },
   volunteer?: { skills: string[], credentials: string },
+  // Where this camper comes from, if not the household's address
   address?: Address,
   passes?: [VehicleType, PassType][],
 }
 
 interface Household {
+  // Where the household's campers come from
   address: Address,
   email: string,
   phone: string,
@@ -77,10 +81,10 @@ interface Household {
   campers: Camper[],
 }
 
-const us = (street_address: string, city: string, state_or_province: string, zip_code: string): Address =>
-  ({ street_address, city, state_or_province, zip_code, country: 'United States' });
-const abroad = (street_address: string, city: string, state_or_province: string, zip_code: string, country: string): Address =>
-  ({ street_address, city, state_or_province, zip_code, country });
+const at = (city: string, zip_code: string): Address => ({ city, zip_code });
+
+// Each carpool answer in turn, so every one is in the samples
+const CARPOOLS = Object.keys(carpoolOptions) as Carpool[];
 
 // Meals: all meals, just dinners, or a half's meals, with their type
 const F = (type: MealType = 'Non-Vegetarian'): Meals => ({ plan: 'F', type });
@@ -121,7 +125,7 @@ const REGISTRAR = ['reg_choice'];
 const households: Household[] = [
   {
     // Star Wars: the Skywalker–Solo family, in a Camp 1 tent
-    address: us('1 Lars Homestead Rd', 'Anchorhead', 'AZ', '85001'),
+    address: at('Anchorhead', '85001'),
     email: 'skywalker.solo@dontsend.com',
     phone: '+16025550101',
     campers: [
@@ -138,7 +142,7 @@ const households: Household[] = [
   },
   {
     // Star Trek: The Next Generation: the senior staff, in a Camp 1 cabin
-    address: us('24 Starfleet Way', 'San Francisco', 'CA', '94129'),
+    address: at('San Francisco', '94129'),
     email: 'enterprise.d@dontsend.com',
     phone: '+14155550102',
     heardFrom: 'Subspace',
@@ -158,7 +162,7 @@ const households: Household[] = [
   },
   {
     // Avatar: The Last Airbender: Team Avatar, in a Camp 3 tent
-    address: us('1 Air Temple Rd', 'Bend', 'OR', '97701'),
+    address: at('Bend', '97701'),
     email: 'team.avatar@dontsend.com',
     phone: '+15415550103',
     campers: [
@@ -173,7 +177,7 @@ const households: Household[] = [
   },
   {
     // The Legend of Korra: the new Team Avatar, in a Camp 2 RV
-    address: us('88 Air Temple Island', 'Republic City', 'WA', '98101'),
+    address: at('Republic City', '98101'),
     email: 'new.team.avatar@dontsend.com',
     phone: '+12065550104',
     campers: [
@@ -187,7 +191,7 @@ const households: Household[] = [
   },
   {
     // Frieren: Beyond Journey's End: Frieren's party, first half only
-    address: us('3 Northern Plateau Trl', 'Missoula', 'MT', '59801'),
+    address: at('Missoula', '59801'),
     email: 'frierens.party@dontsend.com',
     phone: '+14065550105',
     comments: 'Frieren will be looking for grimoires. Please point her at the library, if there is one.',
@@ -202,7 +206,7 @@ const households: Household[] = [
   },
   {
     // Buffy the Vampire Slayer: the Scooby Gang, in a Camp 2 tent
-    address: us('1630 Revello Drive', 'Sunnydale', 'CA', '94008'),
+    address: at('Sunnydale', '94008'),
     email: 'scooby.gang@dontsend.com',
     phone: '+18055550106',
     campers: [
@@ -217,7 +221,7 @@ const households: Household[] = [
   },
   {
     // Game of Thrones: the Starks of Winterfell, in a Camp 1 cabin
-    address: us('1 Winterfell Keep', 'Fairbanks', 'AK', '99701'),
+    address: at('Fairbanks', '99701'),
     email: 'house.stark@dontsend.com',
     phone: '+19075550107',
     donation: 50,
@@ -233,7 +237,7 @@ const households: Household[] = [
   },
   {
     // Firefly: Serenity's crew, mostly no meals, large RVs, on the 50% deposit
-    address: us('5932 Firefly Ln', 'Persephone', 'CA', '94008'),
+    address: at('Persephone', '94008'),
     email: 'serenity.crew@dontsend.com',
     phone: '+16505550108',
     paymentOption: '50% Deposit',
@@ -252,7 +256,7 @@ const households: Household[] = [
   },
   {
     // The X-Files: the FBI's X-Files unit; the registrar picks their lodging
-    address: us('935 Pennsylvania Ave NW', 'Washington', 'DC', '20535'),
+    address: at('Washington', '20535'),
     email: 'x.files@dontsend.com',
     phone: '+12025550109',
     comments: 'The truth is out there.',
@@ -266,12 +270,12 @@ const households: Household[] = [
   },
   {
     // The Witcher: Geralt's family, paid for from Poland, in a Camp 3 tent
-    address: abroad('Kaer Morhen', 'Kraków', 'Małopolskie', '30-001', 'Poland'),
+    address: at('Kraków', '30-001'),
     email: 'kaer.morhen@dontsend.com',
     phone: '+48125550110',
     campers: [
       { first: 'Geralt', last: 'of Rivia', age: 65, gender: 'Man', meals: F(), lodging: C3_TENT_L, sharedWith: 'Geralt\'s family',
-        address: us('12 Roach Stable Rd', 'Healdsburg', 'CA', '95448') },
+        address: at('Healdsburg', '95448') },
       { first: 'Yennefer', last: 'of Vengerberg', age: 65, gender: 'Woman', meals: F(VEG), lodging: C3_TENT_L,
         sharedWith: 'Geralt\'s family' },
       { first: 'Cirilla', last: 'Fiona Elen Riannon', age: 17, gender: 'Woman', meals: F(), lodging: C3_TENT_L,
@@ -282,7 +286,7 @@ const households: Household[] = [
   },
   {
     // Supernatural: the Winchesters and Castiel; the Impala parks anywhere
-    address: us('1 Bunker Rd', 'Lebanon', 'KS', '66952'),
+    address: at('Lebanon', '66952'),
     email: 'winchester.bros@dontsend.com',
     phone: '+17855550111',
     campers: [
@@ -297,7 +301,7 @@ const households: Household[] = [
   },
   {
     // Stranger Things: the Party and their parents, in a Camp 3 cabin
-    address: us('1 Maple St', 'Hawkins', 'IN', '46201'),
+    address: at('Hawkins', '46201'),
     email: 'hawkins.party@dontsend.com',
     phone: '+13175550112',
     campers: [
@@ -314,7 +318,7 @@ const households: Household[] = [
   },
   {
     // Stargate SG-1: SG-1, in a Camp 2 tent
-    address: us('1 Cheyenne Mountain Complex', 'Colorado Springs', 'CO', '80914'),
+    address: at('Colorado Springs', '80914'),
     email: 'sg1@dontsend.com',
     phone: '+17195550113',
     campers: [
@@ -328,14 +332,14 @@ const households: Household[] = [
   },
   {
     // The Boys: the Boys, paid for from London, in a Camp 1 RV
-    address: abroad('221 Leman St', 'London', 'Greater London', 'E1 8PY', 'United Kingdom'),
+    address: at('London', 'E1 8PY'),
     email: 'the.boys@dontsend.com',
     phone: '+442075550114',
     campers: [
       { first: 'Billy', last: 'Butcher', age: 49, gender: 'Man', meals: F(), lodging: C1_RV_SM, sharedWith: 'The Boys',
         passes: [[RV_SM, 'Vehicle Camp 1']] },
       { first: 'Hughie', last: 'Campbell', age: 25, gender: 'Man', meals: F(), lodging: C1_RV_SM, sharedWith: 'The Boys',
-        address: us('300 Vought Tower', 'New York', 'NY', '10001') },
+        address: at('New York', '10001') },
       { first: 'Annie', last: 'January', age: 25, gender: 'Woman', meals: F(VEG), lodging: C1_RV_SM, sharedWith: 'The Boys',
         badge: { name: 'Starlight' } },
       { first: 'Marvin', last: 'Milk', age: 49, gender: 'Man', meals: D(), lodging: C1_RV_SM, sharedWith: 'The Boys',
@@ -346,7 +350,7 @@ const households: Household[] = [
   },
   {
     // Babylon 5: the station's command staff and ambassadors, in a Camp 2 cabin
-    address: us('5 Babylon Station', 'Tucson', 'AZ', '85701'),
+    address: at('Tucson', '85701'),
     email: 'babylon5@dontsend.com',
     phone: '+15205550115',
     donation: 250,
@@ -362,7 +366,7 @@ const households: Household[] = [
   },
   {
     // The Avengers: the original six, in a Camp 1 cabin, with the biggest donation
-    address: us('890 Fifth Avenue', 'New York', 'NY', '10021'),
+    address: at('New York', '10021'),
     email: 'avengers.assemble@dontsend.com',
     phone: '+12125550116',
     donation: 10000,
@@ -380,7 +384,7 @@ const households: Household[] = [
   },
   {
     // Harry Potter: the Malfoys, in a large Camp 1 RV
-    address: us('1 Malfoy Manor Dr', 'Wiltshire', 'VT', '05001'),
+    address: at('Wiltshire', '05001'),
     email: 'malfoy.manor@dontsend.com',
     phone: '+18025550117',
     comments: 'Lucius asks that the Malfoys are not lodged near the Weasleys.',
@@ -393,7 +397,7 @@ const households: Household[] = [
   },
   {
     // Harry Potter: the Weasleys, in a Camp 2 tent
-    address: us('1 The Burrow', 'Ottery St Catchpole', 'MA', '01001'),
+    address: at('Ottery St Catchpole', '01001'),
     email: 'the.burrow@dontsend.com',
     phone: '+14135550118',
     campers: [
@@ -408,7 +412,7 @@ const households: Household[] = [
   },
   {
     // X-Men: the first class; the registrar picks their lodging
-    address: us('1407 Graymalkin Ln', 'Salem Center', 'NY', '10560'),
+    address: at('Salem Center', '10560'),
     email: 'xavier.school@dontsend.com',
     phone: '+19145550119',
     campers: [
@@ -423,7 +427,7 @@ const households: Household[] = [
   },
   {
     // Jurassic Park: the park's first tour group, in a Camp 3 RV
-    address: us('1 Isla Nublar Way', 'Choteau', 'MT', '59422'),
+    address: at('Choteau', '59422'),
     email: 'isla.nublar@dontsend.com',
     phone: '+14065550120',
     campers: [
@@ -437,7 +441,7 @@ const households: Household[] = [
   },
   {
     // Ghostbusters (Afterlife, Frozen Empire): the Spenglers, second half only, in a Camp 3 tent
-    address: us('1 Spengler Farm Rd', 'Summerville', 'OK', '74001'),
+    address: at('Summerville', '74001'),
     email: 'spengler.farm@dontsend.com',
     phone: '+19185550121',
     campers: [
@@ -454,7 +458,7 @@ const households: Household[] = [
   },
   {
     // The Matrix: the crew of the Nebuchadnezzar, filling Camp 3 Tent Area I with Jaskier
-    address: us('101 Zion Way', 'Chicago', 'IL', '60601'),
+    address: at('Chicago', '60601'),
     email: 'nebuchadnezzar@dontsend.com',
     phone: '+13125550122',
     campers: [
@@ -467,7 +471,7 @@ const households: Household[] = [
   },
   {
     // Young Justice: the Team, in a Camp 2 tent
-    address: us('1 Mount Justice', 'Happy Harbor', 'RI', '02840'),
+    address: at('Happy Harbor', '02840'),
     email: 'the.team@dontsend.com',
     phone: '+14015550123',
     campers: [
@@ -483,7 +487,7 @@ const households: Household[] = [
   },
   {
     // Adventure Time: the Land of Ooo, in a Camp 1 tent
-    address: us('1 Tree Fort Ln', 'Ooo', 'OH', '43001'),
+    address: at('Ooo', '43001'),
     email: 'tree.fort@dontsend.com',
     phone: '+16145550124',
     campers: [
@@ -498,7 +502,7 @@ const households: Household[] = [
   },
   {
     // Scott Pilgrim vs. the World: Sex Bob-Omb and friends, paid from Toronto
-    address: abroad('1 Casa Loma Ave', 'Toronto', 'ON', 'M5R 1X8', 'Canada'),
+    address: at('Toronto', 'M5R 1X8'),
     email: 'sex.bob.omb@dontsend.com',
     phone: '+14165550125',
     campers: [
@@ -514,7 +518,7 @@ const households: Household[] = [
   },
   {
     // Veronica Mars: the Mars family and friends, first half only
-    address: us('1 Neptune High Rd', 'Neptune', 'CA', '92651'),
+    address: at('Neptune', '92651'),
     email: 'mars.investigations@dontsend.com',
     phone: '+19495550126',
     campers: [
@@ -528,7 +532,7 @@ const households: Household[] = [
   },
   {
     // Critical Role: Vox Machina, in a Camp 2 cabin
-    address: us('1 Whitestone Castle Rd', 'Whitestone', 'WA', '98001'),
+    address: at('Whitestone', '98001'),
     email: 'vox.machina@dontsend.com',
     phone: '+13235550127',
     heardFrom: 'A bard in Emon',
@@ -549,7 +553,7 @@ const households: Household[] = [
   },
   {
     // Dimension 20: the Fantasy High party (the Bad Kids), in a Camp 3 cabin
-    address: us('1 Aguefort Adventuring Academy', 'Elmville', 'OR', '97301'),
+    address: at('Elmville', '97301'),
     email: 'bad.kids@dontsend.com',
     phone: '+13235550128',
     campers: [
@@ -567,7 +571,7 @@ const households: Household[] = [
   },
   {
     // Ted Lasso: AFC Richmond's coaches and front office, in a Camp 1 tent
-    address: us('1 Nelson Rd', 'Wichita', 'KS', '67202'),
+    address: at('Wichita', '67202'),
     email: 'afc.richmond@dontsend.com',
     phone: '+13165550129',
     comments: 'The sign over the door says "Believe." We\'d like to camp near it, please.',
@@ -583,7 +587,7 @@ const households: Household[] = [
   },
   {
     // Spider-Man: the Parkers and friends, in a Camp 2 tent
-    address: us('20 Ingram St', 'Queens', 'NY', '11375'),
+    address: at('Queens', '11375'),
     email: 'friendly.neighborhood@dontsend.com',
     phone: '+17185550130',
     campers: [
@@ -598,7 +602,7 @@ const households: Household[] = [
   },
   {
     // Interview with the Vampire: the coven, second half only, few meals
-    address: us('1 Royal St, "The Townhouse"', 'New Orleans', 'LA', '70130'),
+    address: at('New Orleans', '70130'),
     email: 'rue.royale@dontsend.com',
     phone: '+15045550131',
     comments: 'Late arrivals; we prefer evenings.\nNo garlic, please.',
@@ -615,7 +619,7 @@ const households: Household[] = [
   },
   {
     // The Pitt: the Pittsburgh Trauma Medical Center ED, all medical volunteers, in a Camp 2 cabin
-    address: us('1 Trauma Center Blvd', 'Pittsburgh', 'PA', '15213'),
+    address: at('Pittsburgh', '15213'),
     email: 'pttmc.ed@dontsend.com',
     phone: '+14125550132',
     campers: [
@@ -631,7 +635,7 @@ const households: Household[] = [
   },
   {
     // Inglourious Basterds: the Basterds, in a Camp 1 tent
-    address: us('1 Smoky Mountain Rd', 'Maynardville', 'TN', '37807'),
+    address: at('Maynardville', '37807'),
     email: 'the.basterds@dontsend.com',
     phone: '+18655550133',
     campers: [
@@ -640,12 +644,12 @@ const households: Household[] = [
       { first: 'Donny', last: 'Donowitz', age: 25, gender: 'Man', meals: F(), lodging: C1_TENT_C, badge: { name: 'The Bear Jew' } },
       { first: 'Hugo', last: 'Stiglitz', age: 49, gender: 'Man', meals: F(), lodging: C1_TENT_C },
       { first: 'Shosanna', last: 'Dreyfus', age: 25, gender: 'Woman', meals: F(VEG), lodging: C1_TENT_C,
-        address: abroad('1 Rue du Cinéma, "Le Gamaar"', 'Paris', 'Île-de-France', '75001', 'France') },
+        address: at('Paris', '75001') },
     ],
   },
   {
     // Spider-Noir: Ben Reilly, on his own in a large Camp 3 RV
-    address: us('1 Gumshoe Alley', 'New York', 'NY', '10002'),
+    address: at('New York', '10002'),
     email: 'spider.noir@dontsend.com',
     phone: '+12125550134',
     campers: [
@@ -655,14 +659,14 @@ const households: Household[] = [
   },
   {
     // Delicious in Dungeon: Laios's party, all meals, on the 50% deposit
-    address: abroad('1 Golden Kingdom Rd', 'Sapporo', 'Hokkaido', '060-0001', 'Japan'),
+    address: at('Sapporo', '060-0001'),
     email: 'laios.party@dontsend.com',
     phone: '+81115550135',
     paymentOption: '50% Deposit',
     comments: 'Senshi will cook for the party, but they would like all meals anyway.',
     campers: [
       { first: 'Laios', last: 'Touden', age: 25, gender: 'Man', meals: F(), lodging: C3_RV_SM, sharedWith: 'Laios\'s party',
-        address: us('2 Dungeon Entrance Rd', 'Arcata', 'CA', '95521'), passes: [[RV_SM, 'Vehicle Camp 3']] },
+        address: at('Arcata', '95521'), passes: [[RV_SM, 'Vehicle Camp 3']] },
       { first: 'Falin', last: 'Touden', age: 25, gender: 'Woman', meals: F(VEG), lodging: C3_RV_SM, sharedWith: 'Laios\'s party' },
       { first: 'Marcille', last: 'Donato', age: 49, gender: 'Woman', meals: F(VEG), lodging: C3_RV_SM, sharedWith: 'Laios\'s party' },
       { first: 'Chilchuck', last: 'Tims', age: 49, gender: 'Man', meals: F(), lodging: C3_RV_SM, sharedWith: 'Laios\'s party' },
@@ -676,17 +680,16 @@ const mealsOf = (camper: Camper) => (camper.meals
   ? { meal_plan: mealsLookup[camper.meals.plan], meal_type: camper.meals.type }
   : { meal_plan: 'No meals' });
 
-function makeRegistration(household: Household, lodgingMap: LodgingLookup): SampleRegistration {
+function makeRegistration(household: Household, index: number, lodgingMap: LodgingLookup): SampleRegistration {
   const [payer] = household.campers;
   return {
     formData: {
       payment: {
-        payer_billing_address: household.address,
         payer_first_name: payer.first,
         payer_last_name: payer.last,
         payer_number: household.phone,
       },
-      campers: household.campers.map(camper => ({
+      campers: household.campers.map((camper, i) => ({
         first_name: camper.first,
         last_name: camper.last,
         ...(camper.age ? { age: ageLookup[camper.age] } : {}),
@@ -697,8 +700,8 @@ function makeRegistration(household: Household, lodgingMap: LodgingLookup): Samp
         meals: mealsOf(camper),
         name_badge: camper.badge ? { purchase: true, ...camper.badge } : { purchase: false },
         good_samaritan: camper.volunteer ? { volunteer: true, ...camper.volunteer } : { volunteer: false },
-        address_different_than_payer: Boolean(camper.address),
-        ...(camper.address ? { camper_address: camper.address } : {}),
+        camper_address: camper.address ?? household.address,
+        carpool: CARPOOLS[(index + i) % CARPOOLS.length],
         parking_passes: (camper.passes ?? []).map(([vehicle_type, pass_type]) => ({ vehicle_type, pass_type })),
         lodging: {
           lodging_requested: {
@@ -725,5 +728,5 @@ function makeRegistration(household: Household, lodgingMap: LodgingLookup): Samp
 }
 
 export default function makeRegistrations(lodgingMap: LodgingLookup): SampleRegistration[] {
-  return households.map(household => makeRegistration(household, lodgingMap));
+  return households.map((household, index) => makeRegistration(household, index, lodgingMap));
 }
