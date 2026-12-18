@@ -61,6 +61,8 @@ export default {
         'phone',
         'camper_address',
         'carpool',
+        'carpool_seats',
+        'carpool_notes',
         'gender',
         'age',
         'session',
@@ -70,6 +72,12 @@ export default {
         'name_badge',
       ],
       'camper_address': shortAddress,
+      'carpool_notes': {
+        'ui:widget': 'textarea',
+        'ui:options': {
+          'rows': 3
+        }
+      },
       'phone': {
         'ui:widget': 'PhoneInput'
       },

@@ -16,6 +16,13 @@ export const carpoolOptions = {
   none: 'I wish not to participate in a carpool',
 };
 
+const carpoolNotes = {
+  'type': 'string',
+  'maxLength': 500,
+  'title': 'Carpool notes',
+  'description': 'Anything about your carpool needs: where you can meet, when you can leave, room for gear.',
+};
+
 export default {
   'type': 'object',
   'required': [
@@ -25,8 +32,39 @@ export default {
     'session',
     'meals',
     'camper_address',
+    // (Required, so the answer can't be cleared: it starts as none)
+    'carpool',
   ],
   'dependencies': {
+    // A driver says how many they can take; anyone carpooling can add notes
+    'carpool': {
+      'oneOf': [
+        {
+          'properties': {
+            'carpool': { 'enum': ['none'] },
+          },
+        },
+        {
+          'properties': {
+            'carpool': { 'enum': ['need'] },
+            'carpool_notes': carpoolNotes,
+          },
+        },
+        {
+          'properties': {
+            'carpool': { 'enum': ['offer', 'either'] },
+            'carpool_seats': {
+              'type': 'integer',
+              'title': 'How many people can you accommodate?',
+              'minimum': 1,
+              'maximum': 4,
+            },
+            'carpool_notes': carpoolNotes,
+          },
+          'required': ['carpool_seats'],
+        },
+      ],
+    },
     'session': {
       'oneOf': [
         {

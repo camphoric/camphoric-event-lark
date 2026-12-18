@@ -14,6 +14,8 @@ export const MEALS = 'What meals will you purchase?';
 export const MEAL_TYPE = 'What types of meals do you want?';
 export const AGE = 'Age (at the beginning of camp)';
 export const CARPOOL = 'Carpool';
+export const CARPOOL_SEATS = 'How many people can you accommodate?';
+export const CARPOOL_NOTES = 'Carpool notes';
 
 // The client's money, as its ticker and payment step show it: $1,125.00
 export const money = (amount: number) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' });

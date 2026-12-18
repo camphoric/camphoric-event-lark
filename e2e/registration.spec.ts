@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 
 import event from '../index.ts';
 import promoCodes from '../promoCodes.ts';
-import { CARPOOL, fillRequired } from './forms.ts';
+import { CARPOOL, CARPOOL_NOTES, CARPOOL_SEATS, expectRejected, fillRequired } from './forms.ts';
 
 const [firstTime, referrer] = promoCodes;
 
@@ -122,11 +122,33 @@ test('only the campers are asked where they come from', async ({ registration })
   }
 });
 
-test('a camper says whether they would carpool, not taking part by default', async ({ page, registration }) => {
+test('a camper says whether they would carpool, not taking part by default', async ({ registration }) => {
   const camper = await fillRequired(registration);
   await expect(camper.field(CARPOOL)).toHaveValue('I wish not to participate in a carpool');
-  await camper.select(CARPOOL, 'I can either offer or join a carpool');
-  await expect(camper.field(CARPOOL)).toHaveValue('I can either offer or join a carpool');
+  await expect(camper.field(CARPOOL_SEATS)).toHaveCount(0);
+  await expect(camper.field(CARPOOL_NOTES)).toHaveCount(0);
+
+  // Needing a ride: notes, but no seats
+  await camper.select(CARPOOL, 'I need a ride');
+  await expect(camper.field(CARPOOL_NOTES)).toBeVisible();
+  await expect(camper.field(CARPOOL_SEATS)).toHaveCount(0);
+
+  // Offering one, or either: how many people too
+  for (const answer of ['I can offer a ride', 'I can either offer or join a carpool']) {
+    await camper.select(CARPOOL, answer);
+    await expect(camper.field(CARPOOL_SEATS)).toBeVisible();
+    await expect(camper.field(CARPOOL_NOTES)).toBeVisible();
+  }
+});
+
+test('a driver must say how many people they can take, from 1 to 4', async ({ page, registration }) => {
+  const camper = await fillRequired(registration);
+  await camper.select(CARPOOL, 'I can offer a ride');
+  await expectRejected(page, registration);
+  await camper.fill(CARPOOL_SEATS, '5');
+  await expectRejected(page, registration);
+  await camper.fill(CARPOOL_SEATS, '3');
+  await camper.fill(CARPOOL_NOTES, 'Leaving Friday after work');
   await registration.submit();
   await registration.expectPaymentStep();
   await registration.payByCheck();
