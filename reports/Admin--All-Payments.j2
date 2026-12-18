@@ -5,9 +5,10 @@
     refund's amount is negative, and Refund Of is the ID of the payment it
     gives money back from. PayPal ID is PayPal's transaction id: a payment's
     capture (its `paypal_response` is the whole PayPal order), a refund's own
-    id. Payer is the billing name an older registration gave, or else the
-    registration's first camper. Deleted payments
-    aren't listed, nor are those of a deleted registration (deleting one
+    id. Payer is who paid through PayPal, by the name on the PayPal order (a
+    refund's, the payment it refunds); for any other payment, the billing name
+    an older registration gave, or else the registration's first camper.
+    Deleted payments aren't listed, nor are those of a deleted registration (deleting one
     deletes its payments): money they record still moved, so a gap when
     reconciling may be one of them. -#}
 {#- The billing details an older registration gave, no longer asked (read
@@ -20,10 +21,13 @@ ID,Paid On,Recorded,Kind,Method,Amount,Registration,Payer,Registrant Email,Invoi
 {%- set reg = payment.registration -%}
 {%- set billing = (reg.attributes.get(old_payment_question) or {}) if reg else {} -%}
 {%- set camper = ((reg.campers | first).attributes if reg and reg.campers else {}) -%}
-{%- set payer_name = ((billing.get('payer_first_name') or '') ~ ' ' ~ (billing.get('payer_last_name') or '')) | trim -%}
-{%- set payer_name = payer_name or (((camper.first_name or '') ~ ' ' ~ (camper.last_name or '')) | trim) -%}
 {%- set invoice = payment.invoice -%}
 {%- set paypal = payment.paypal_response or {} -%}
+{%- set order = ((payment.refund_of.paypal_response if payment.refund_of else none) or {}) if payment.is_refund else paypal -%}
+{%- set paypal_name = (order.payer or {}).name or {} -%}
+{%- set payer_name = ((paypal_name.given_name or '') ~ ' ' ~ (paypal_name.surname or '')) | trim -%}
+{%- set payer_name = payer_name or (((billing.get('payer_first_name') or '') ~ ' ' ~ (billing.get('payer_last_name') or '')) | trim) -%}
+{%- set payer_name = payer_name or (((camper.first_name or '') ~ ' ' ~ (camper.last_name or '')) | trim) -%}
 {%- if payment.is_refund -%}
     {%- set paypal_id = paypal.id or '' -%}
 {%- else -%}
