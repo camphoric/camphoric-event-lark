@@ -234,6 +234,24 @@ const regularPrice = {
       ] },
     ]
   }, // END regularPrice parking
+
+  // Every registration type pays it, free and crew parking ones too. A
+  // count that's missing, blank (null) or below 1 charges nothing: Camphoric
+  // doesn't check admin attributes against their schema, and its server's
+  // json-logic can't multiply null.
+  parking_passes_at_camp_surcharge: {
+    'if': [
+      {'and': [
+        {var: ['camper.admin_attributes.parking_passes_purchased_at_camp']},
+        {'>': [{var: ['camper.admin_attributes.parking_passes_purchased_at_camp']}, 0]},
+      ]},
+      {'*': [
+        {var: ['pricing.parking_pass_at_camp_extra', 0]},
+        {var: ['camper.admin_attributes.parking_passes_purchased_at_camp']},
+      ]},
+      0,
+    ],
+  }, // END regularPrice parking_passes_at_camp_surcharge
 }; // END regularPrice
 
 // uncomment for debug
@@ -261,6 +279,13 @@ export default [
     label: 'Parking',
     var: 'parking',
     exp: regularPrice.parking
+  },
+  {
+    // The extra for each pass a registrar records as bought at camp. The pass
+    // itself goes in the camper's parking passes, charged under Parking.
+    label: 'Parking Passes - At Camp Surcharge',
+    var: 'parking_passes_at_camp_surcharge',
+    exp: regularPrice.parking_passes_at_camp_surcharge,
   },
   {
     label: 'Name Badge',
@@ -295,6 +320,7 @@ export default [
         {var: ['tuition', 0]},
         {var: ['meals', 0]},
         {var: ['parking', 0]},
+        {var: ['parking_passes_at_camp_surcharge', 0]},
         {var: ['name_badge', 0]},
         {var: ['custom_charges', 0]},
         {var: ['enrollment_fee', 0]},

@@ -38,7 +38,10 @@ Name badge ({{ camper.pricing.name_badge | money }}): {{ badge.name }} - {{ badg
 Parking Passes Total: {{ camper.pricing.parking | money }}    
 {% for pass in camper.attributes.parking_passes or [] -%}
 - {{ pass.vehicle_type }}    
-{% endfor %}
+{% endfor -%}
+{% if camper.pricing.parking_passes_at_camp_surcharge -%}
+Surcharge for parking passes bought at camp: {{ camper.pricing.parking_passes_at_camp_surcharge | money }}    
+{% endif %}
 {% if camper.pricing.tuition -%}
 Tuition: {{ camper.pricing.tuition | money }}    
 {% endif -%}

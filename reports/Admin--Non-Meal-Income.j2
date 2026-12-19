@@ -12,6 +12,7 @@
     tuition=0, tuition_n=0,
     enrollment=0, enrollment_n=0,
     parking=0, parking_n=0,
+    at_camp=0, at_camp_n=0,
     badge=0, badge_n=0,
     custom=0, custom_n=0,
     promo=0, promo_n=0,
@@ -31,6 +32,12 @@
         {%- set c.parking = c.parking + p.parking -%}
         {%- set c.parking_n = c.parking_n + (p.parking_pass_count or 0) -%}
     {%- endif -%}
+    {#- The extra charged for passes bought at camp; Qty counts those passes -#}
+    {%- if p.parking_passes_at_camp_surcharge -%}
+        {%- set c.at_camp = c.at_camp + p.parking_passes_at_camp_surcharge -%}
+        {%- set c.at_camp_n = c.at_camp_n
+            + ((camper.admin_attributes or {}).parking_passes_purchased_at_camp or 0) -%}
+    {%- endif -%}
     {%- if p.name_badge -%}
         {%- set c.badge = c.badge + p.name_badge -%}
         {%- set c.badge_n = c.badge_n + 1 -%}
@@ -48,7 +55,8 @@
         as Admin, meal income counts them as charged) -#}
     {%- if p.total is not none and p.total is defined -%}
         {%- set adjust = p.total - ((p.tuition or 0) + (p.enrollment_fee or 0)
-            + (p.meals or 0) + (p.parking or 0) + (p.name_badge or 0)
+            + (p.meals or 0) + (p.parking or 0)
+            + (p.parking_passes_at_camp_surcharge or 0) + (p.name_badge or 0)
             + (p.custom_charges or 0) + (p.promo or 0)) -%}
         {%- if adjust -%}
             {%- set c.adjust = c.adjust + adjust -%}
@@ -76,6 +84,7 @@
     ('Camper promo code discounts', 'campers', c.promo_n, c.promo),
     ('Crew enrollment fees', 'campers', c.enrollment_n, c.enrollment),
     ('Parking passes', 'passes', c.parking_n, c.parking),
+    ('At-camp parking pass surcharges', 'passes', c.at_camp_n, c.at_camp),
     ('Name badges', 'campers', c.badge_n, c.badge),
     ('Custom charges', 'campers', c.custom_n, c.custom),
     ('Camper total adjustments (totals stop at $0)', 'campers', c.adjust_n, c.adjust),
