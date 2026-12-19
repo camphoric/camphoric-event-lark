@@ -119,6 +119,14 @@ export default {
       "default": false
     }
   },
+  "parking_passes_purchased_at_camp": {
+    "ui": {},
+    "data": {
+      "type": "integer",
+      "title": "Parking passes purchased at camp",
+      "minimum": 0
+    }
+  },
   "food_trade_only": {
     "ui": {
       "ui:enumNames": {
