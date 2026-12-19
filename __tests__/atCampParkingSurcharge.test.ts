@@ -63,6 +63,8 @@ describe('the at-camp parking surcharge', () => {
     ['no passes bought at camp', { parking_passes_purchased_at_camp: 0 }, 0],
     ['the count missing', {}, 0],
     ['no admin attributes at all', undefined, 0],
+    ['the count blank (null)', { parking_passes_purchased_at_camp: null }, 0],
+    ['a negative count, which Camphoric doesn\'t stop', { parking_passes_purchased_at_camp: -1 }, 0],
     ['two passes bought at camp', { parking_passes_purchased_at_camp: 2 }, 2 * pricing.parking_pass_at_camp_extra],
   ])('with %s, is %p', (_how, attributes, surcharge) => {
     const p = camperPricing(attributes);

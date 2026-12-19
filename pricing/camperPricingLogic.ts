@@ -235,11 +235,21 @@ const regularPrice = {
     ]
   }, // END regularPrice parking
 
-  // Every registration type pays it, free and crew parking ones too
+  // Every registration type pays it, free and crew parking ones too. A
+  // count that's missing, blank (null) or below 1 charges nothing: Camphoric
+  // doesn't check admin attributes against their schema, and its server's
+  // json-logic can't multiply null.
   parking_passes_at_camp_surcharge: {
-    '*': [
-      {var: ['pricing.parking_pass_at_camp_extra', 0]},
-      {var: ['camper.admin_attributes.parking_passes_purchased_at_camp', 0]},
+    'if': [
+      {'and': [
+        {var: ['camper.admin_attributes.parking_passes_purchased_at_camp']},
+        {'>': [{var: ['camper.admin_attributes.parking_passes_purchased_at_camp']}, 0]},
+      ]},
+      {'*': [
+        {var: ['pricing.parking_pass_at_camp_extra', 0]},
+        {var: ['camper.admin_attributes.parking_passes_purchased_at_camp']},
+      ]},
+      0,
     ],
   }, // END regularPrice parking_passes_at_camp_surcharge
 }; // END regularPrice
